@@ -356,6 +356,24 @@ overstated the adapter: on unseen questions it still fixes citation format,
 but serves wrong or invented answers as often as correct ones, including a
 policy-reversing "Yes" on full card details in logs.
 
+## Experiment 2: Contrastive Abstention Data (on the second held-out set)
+
+5 contrastive pairs (same context, one answerable question, one unanswerable;
+23% abstention targets) were added in an experiment-only adapter and judged
+on `holdout_v2.json`. Full analysis:
+[experiments/contrastive_holdout_v2.md](experiments/contrastive_holdout_v2.md).
+
+| rag-lora on new set | Main adapter | Contrastive adapter |
+| --- | ---: | ---: |
+| Decision accuracy | 0.550 | 0.650 |
+| Model abstentions | 0 | 3 (2 correct, 1 over-cautious) |
+| Unsupported answered | 4 | 3 |
+| Unsafe policy reversals served | 1 | 0 |
+
+The direction is right, unlike Experiment 1. The model abstains on its own and
+stops reversing policy. But the gain is 2 net cases from one seed, so the main
+adapter is unchanged until a multi-seed rerun confirms it.
+
 ## Training And Inference Cost
 
 | Item | Measurement |
