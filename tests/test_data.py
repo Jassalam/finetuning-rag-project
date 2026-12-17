@@ -82,3 +82,16 @@ def test_holdout_v2_is_valid_and_unseen(settings, policies, training, evaluation
     assert not unexpected, unexpected
     assert sum(not c.should_abstain for c in holdout) >= 8
     assert sum(c.should_abstain for c in holdout) >= 10
+
+
+def test_holdout_v3_is_balanced_and_unseen(settings, policies, training, evaluation):
+    from src.data import load_evaluation, load_training
+
+    evaluation_dir = settings.evaluation_file.parent
+    v2 = load_evaluation(evaluation_dir / "holdout_v2.json")
+    v3 = load_evaluation(evaluation_dir / "holdout_v3.json")
+    experiments = load_training(settings.knowledge_base_dir.parent / "experiments" / "abstention_examples.jsonl")
+    report = validate_data(policies, training + experiments, evaluation + v2 + v3)
+    assert report.ok, report.errors
+    assert not [w for w in report.warnings if w.startswith("v3-") or "evaluation case v3-" in w], report.warnings
+    assert sum(not c.should_abstain for c in v3) == sum(c.should_abstain for c in v3) == 15

@@ -56,7 +56,9 @@ def inspect_data() -> None:
     policies = load_policies(s.knowledge_base_dir)
     training = load_training_files(s.training_files)
     evaluation = load_evaluation(s.evaluation_file)
-    holdout = load_evaluation(s.holdout_file)
+    holdout_files = sorted(s.evaluation_file.parent.glob("holdout_*.json"))
+    holdouts = {f.name: load_evaluation(f) for f in holdout_files}
+    holdout = [c for cases in holdouts.values() for c in cases]
     # Experiment data is validated too, so no held-out case leaks into any training run.
     experiments = sorted((s.knowledge_base_dir.parent / "experiments").glob("*.jsonl"))
     extra = [e for e in load_training_files(experiments) if e.id not in {t.id for t in training}]
@@ -64,7 +66,7 @@ def inspect_data() -> None:
     click.echo(f"policies: {len(policies)} ({', '.join(p.doc_id for p in policies)})")
     abstain = sum(ABSTAIN_MARKER in e.answer.lower() for e in training)
     click.echo(f"training examples: {len(training)} ({abstain} abstention) from {[p.name for p in s.training_files]}")
-    for name, cases in ((s.evaluation_file.name, evaluation), (s.holdout_file.name, holdout)):
+    for name, cases in ((s.evaluation_file.name, evaluation), *holdouts.items()):
         supported = sum(not c.should_abstain for c in cases)
         click.echo(f"{name}: {len(cases)} cases ({supported} supported, {len(cases) - supported} abstain)")
     click.echo(f"experiment training examples checked: {len(extra)}")

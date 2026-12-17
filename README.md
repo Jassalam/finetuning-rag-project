@@ -29,7 +29,7 @@ uv run python -m src calibrate      # evidence for MIN_SCORE (no eval cases used
 uv run python -m src train          # real LoRA training -> artifacts/support-lora-adapter/
 uv run python -m src ask --system rag-lora "Can support change an address after packing?"
 uv run python -m src evaluate       # all systems -> reports/evaluation_report.md
-uv run pytest tests                 # 35 tests, no model downloads needed
+uv run pytest tests                 # 36 tests, no model downloads needed
 ```
 
 A second held-out set, [data/evaluation/holdout_v2.json](data/evaluation/holdout_v2.json),
@@ -40,6 +40,12 @@ the first benchmark and before any further tuning. Run it into its own report:
 uv run python -m src evaluate --cases data/evaluation/holdout_v2.json \
   --report reports/holdout_v2_report.md --trace artifacts/holdout_v2_trace.json
 ```
+
+A third, balanced set, [data/evaluation/holdout_v3.json](data/evaluation/holdout_v3.json)
+(15 answerable, 15 unanswerable: scenario questions, yes/no traps, mostly
+near-domain unanswerable ones), was written after the contrastive data was
+adopted. It is for the next decision only. `inspect-data` validates every
+`holdout_*.json` file against all training data, including experiments.
 
 `evaluate` regenerates only the marked results block of the report, so the
 hand-written analysis is preserved. Raw answers go to
