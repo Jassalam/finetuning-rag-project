@@ -10,7 +10,7 @@ from pathlib import Path
 import torch
 
 from .config import LORA_ALPHA, LORA_DROPOUT, LORA_RANK, LORA_TARGET_MODULES, PROJECT_ROOT, Settings
-from .data import file_sha256, load_training
+from .data import files_sha256, load_training_files
 from .prompts import build_messages
 
 IGNORE_INDEX = -100
@@ -85,7 +85,7 @@ def train_adapter(settings: Settings, log=print) -> dict:
     trainable, total = count_parameters(model)
     log(f"trainable params: {trainable:,} / {total:,} ({100 * trainable / total:.3f}%) on {device}")
 
-    examples = load_training(settings.training_file)
+    examples = load_training_files(settings.training_files)
     encoded = [
         encode_example(tokenizer, ex.context, ex.question, ex.answer, settings.max_sequence_length)
         for ex in examples
@@ -120,8 +120,9 @@ def train_adapter(settings: Settings, log=print) -> dict:
     summary = {
         "base_model": settings.base_model,
         "base_model_revision": settings.base_model_revision,
-        "training_file": str(settings.training_file.name),
-        "training_sha256": file_sha256(settings.training_file),
+        "training_files": [p.name for p in settings.training_files],
+        "training_sha256": files_sha256(settings.training_files),
+        "num_abstention_examples": sum("approved material is insufficient" in e.answer.lower() for e in examples),
         "num_examples": len(examples),
         "prompt_format": "tokenizer chat template: system + user('Context:\\n[source-id] text\\n\\nQuestion: ...'), "
         "assistant answer; loss on answer tokens only",
@@ -157,6 +158,6 @@ def load_training_summary(settings: Settings) -> dict:
     summary = json.loads(path.read_text(encoding="utf-8"))
     if summary["base_model"] != settings.base_model or summary["base_model_revision"] != settings.base_model_revision:
         raise ValueError("adapter was trained on a different base model/revision; retrain it")
-    if summary["training_sha256"] != file_sha256(settings.training_file):
+    if summary["training_sha256"] != files_sha256(settings.training_files):
         raise ValueError("training data changed since the adapter was trained; retrain it")
     return summary

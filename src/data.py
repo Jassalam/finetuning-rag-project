@@ -81,6 +81,10 @@ def load_training(path: Path) -> list[TrainingExample]:
     return examples
 
 
+def load_training_files(paths: tuple[Path, ...] | list[Path]) -> list[TrainingExample]:
+    return [ex for path in paths for ex in load_training(path)]
+
+
 def load_evaluation(path: Path) -> list[EvaluationCase]:
     records = json.loads(path.read_text(encoding="utf-8"))
     return [EvaluationCase(**r) for r in records]
@@ -88,6 +92,15 @@ def load_evaluation(path: Path) -> list[EvaluationCase]:
 
 def file_sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def files_sha256(paths: tuple[Path, ...] | list[Path]) -> str:
+    """One digest over every training file's bytes, in order.
+
+    For a single file this equals `file_sha256`, so adapters trained on the
+    supplied data alone keep a valid provenance hash.
+    """
+    return hashlib.sha256(b"\n--next-file--\n".join(p.read_bytes() for p in paths)).hexdigest()
 
 
 CITATION_PATTERN = re.compile(r"\[([a-z0-9][a-z0-9-]*)\]")

@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 
 from src.config import Settings
-from src.data import load_evaluation, load_policies, load_training
+from src.data import load_evaluation, load_policies, load_training_files
 from src.retrieval import HashEmbedder, PolicyIndex, chunk_documents
 
 
@@ -35,7 +35,7 @@ def policies(settings):
 
 @pytest.fixture(scope="session")
 def training(settings):
-    return load_training(settings.training_file)
+    return load_training_files(settings.training_files)
 
 
 @pytest.fixture(scope="session")

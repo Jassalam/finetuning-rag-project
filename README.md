@@ -29,7 +29,7 @@ uv run python -m src calibrate      # evidence for MIN_SCORE (no eval cases used
 uv run python -m src train          # real LoRA training -> artifacts/support-lora-adapter/
 uv run python -m src ask --system rag-lora "Can support change an address after packing?"
 uv run python -m src evaluate       # all systems -> reports/evaluation_report.md
-uv run pytest tests                 # 33 tests, no model downloads needed
+uv run pytest tests                 # 34 tests, no model downloads needed
 ```
 
 `evaluate` regenerates only the marked results block of the report, so the
@@ -57,7 +57,13 @@ mostly fixes citation format and concise style, and it also improves evidence
 use. A manual review still finds 3 misleading served answers, and no system
 abstains on near-domain unsupported questions. **Recommendation: revise.**
 Keep the cheap adapter, but add near-domain abstention training data and a
-semantic faithfulness check before serving. See the
+semantic faithfulness check before serving.
+
+A first try at the abstention fix failed: 12 one-sided abstention examples
+made the adapter refuse 8 of 10 answerable questions (decision accuracy
+0.786 → 0.357). It is kept as a documented experiment in
+[data/experiments/](data/experiments/) and the report, and the main adapter
+uses the supplied training data only. See the
 [report](reports/evaluation_report.md) for the full analysis.
 
 ---

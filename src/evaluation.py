@@ -223,7 +223,7 @@ def render_results(
             f"`{training['lora']['dropout']}`, targets `{', '.join(training['lora']['target_modules'])}`",
             f"- Training: `{training['epochs']}` epochs, lr `{training['learning_rate']}`, "
             f"seed `{training['random_seed']}`, {training['optimizer']}, device `{training['device']}`",
-            f"- Training examples: `{training['num_examples']}`, longest `{training['longest_example_tokens']}` "
+            f"- Training examples: `{training['num_examples']}` (`{training.get('num_abstention_examples', 0)}` abstention) from `{', '.join(training.get('training_files') or [training.get('training_file', '?')])}`, longest `{training['longest_example_tokens']}` "
             f"tokens, data SHA-256 `{training['training_sha256'][:16]}…`",
             f"- Trainable parameters: `{training['trainable_parameters']:,}` of `{training['total_parameters']:,}` "
             f"(`{100 * training['trainable_parameters'] / training['total_parameters']:.3f}%`)",

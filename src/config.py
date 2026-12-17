@@ -25,7 +25,7 @@ LORA_TARGET_MODULES = ("q_proj", "v_proj")
 @dataclass(frozen=True)
 class Settings:
     knowledge_base_dir: Path
-    training_file: Path
+    training_files: tuple[Path, ...]  # supplied examples first, then supplementary files
     evaluation_file: Path
     calibration_file: Path
     adapter_path: Path
@@ -51,7 +51,10 @@ class Settings:
         storage = os.getenv("VECTOR_STORAGE_PATH", "")
         settings = cls(
             knowledge_base_dir=root / "data" / "knowledge_base",
-            training_file=root / "data" / "training" / "instruction_examples.jsonl",
+            training_files=(root / "data" / "training" / "instruction_examples.jsonl",)
+            + tuple(
+                root / p.strip() for p in os.getenv("EXTRA_TRAINING_FILES", "").split(",") if p.strip()
+            ),
             evaluation_file=root / "data" / "evaluation" / "cases.json",
             calibration_file=root / "data" / "calibration" / "threshold_questions.json",
             adapter_path=root / (os.getenv("ADAPTER_PATH") or "artifacts/support-lora-adapter"),
@@ -80,5 +83,8 @@ class Settings:
                 raise ValueError(f"{name.upper()} must be positive")
         if not -1.0 <= self.min_score <= 1.0:
             raise ValueError("MIN_SCORE must be a cosine similarity in [-1, 1]")
+        for path in self.training_files:
+            if not path.exists():
+                raise ValueError(f"training file not found: {path}")
         if self.learning_rate <= 0:
             raise ValueError("LEARNING_RATE must be positive")

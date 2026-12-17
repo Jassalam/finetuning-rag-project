@@ -56,3 +56,12 @@ def test_policy_ids_are_filename_stems(policies):
         "shipping",
         "subscriptions",
     }
+
+
+def test_experiment_examples_are_valid_and_separate_from_evaluation(settings, policies, training, evaluation):
+    from src.data import load_training
+
+    extra = load_training(settings.knowledge_base_dir.parent / "experiments" / "abstention_examples.jsonl")
+    report = validate_data(policies, training + extra, evaluation)
+    assert report.ok, report.errors
+    assert not any("train-abstain" in w for w in report.warnings)

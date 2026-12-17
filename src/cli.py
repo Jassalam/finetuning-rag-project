@@ -9,7 +9,8 @@ from pathlib import Path
 import click
 
 from .config import PROJECT_ROOT, Settings
-from .data import load_evaluation, load_policies, load_training, validate_data
+from .data import load_evaluation, load_policies, load_training_files, validate_data
+from .prompts import ABSTAIN_MARKER
 from .evaluation import (
     Calibration,
     render_results,
@@ -30,9 +31,14 @@ def _build_index(settings: Settings) -> PolicyIndex:
 
 
 def _calibrate(settings: Settings, index: PolicyIndex) -> Calibration:
-    # Style-only examples (rewrite tasks, the abstention example) are not policy
-    # questions, so they are not evidence of what a supported query scores.
-    training = [e for e in load_training(settings.training_file) if e.reference_ids != ["response-style"]]
+    # Style-only examples (rewrite tasks) and abstention examples are not
+    # answerable policy questions, so they are not evidence of what a
+    # supported query scores.
+    training = [
+        e
+        for e in load_training_files(settings.training_files)
+        if e.reference_ids != ["response-style"] and ABSTAIN_MARKER not in e.answer.lower()
+    ]
     unsupported = json.loads(settings.calibration_file.read_text(encoding="utf-8"))["unsupported"]
     top = lambda q: index.search(q, 1, settings.min_score).top_score  # noqa: E731
     return Calibration([top(e.question) for e in training], [top(q) for q in unsupported])
@@ -48,11 +54,12 @@ def inspect_data() -> None:
     """Validate policies, training examples, and evaluation cases."""
     s = Settings.from_env()
     policies = load_policies(s.knowledge_base_dir)
-    training = load_training(s.training_file)
+    training = load_training_files(s.training_files)
     evaluation = load_evaluation(s.evaluation_file)
     report = validate_data(policies, training, evaluation)
     click.echo(f"policies: {len(policies)} ({', '.join(p.doc_id for p in policies)})")
-    click.echo(f"training examples: {len(training)}")
+    abstain = sum(ABSTAIN_MARKER in e.answer.lower() for e in training)
+    click.echo(f"training examples: {len(training)} ({abstain} abstention) from {[p.name for p in s.training_files]}")
     supported = sum(not c.should_abstain for c in evaluation)
     click.echo(f"evaluation cases: {len(evaluation)} ({supported} supported, {len(evaluation) - supported} abstain)")
     for w in report.warnings:
@@ -99,7 +106,7 @@ def train() -> None:
 
     s = Settings.from_env()
     report = validate_data(
-        load_policies(s.knowledge_base_dir), load_training(s.training_file), load_evaluation(s.evaluation_file)
+        load_policies(s.knowledge_base_dir), load_training_files(s.training_files), load_evaluation(s.evaluation_file)
     )
     if not report.ok:
         raise click.ClickException("data validation failed; run inspect-data")

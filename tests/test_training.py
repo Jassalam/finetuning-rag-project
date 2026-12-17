@@ -42,7 +42,7 @@ def test_overlength_example_fails_loudly(tokenizer, training):
 def test_stale_adapter_is_refused(tmp_path, settings):
     data = tmp_path / "train.jsonl"
     data.write_text("{}\n")
-    s = replace(settings, adapter_path=tmp_path / "adapter", training_file=data)
+    s = replace(settings, adapter_path=tmp_path / "adapter", training_files=(data,))
     s.adapter_path.mkdir()
     summary = {"base_model": s.base_model, "base_model_revision": s.base_model_revision, "training_sha256": "0" * 64}
     (s.adapter_path / SUMMARY_FILE).write_text(json.dumps(summary))
