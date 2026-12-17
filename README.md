@@ -29,7 +29,7 @@ uv run python -m src calibrate      # evidence for MIN_SCORE (no eval cases used
 uv run python -m src train          # real LoRA training -> artifacts/support-lora-adapter/
 uv run python -m src ask --system rag-lora "Can support change an address after packing?"
 uv run python -m src evaluate       # all systems -> reports/evaluation_report.md
-uv run pytest tests                 # 41 tests, no model downloads needed
+uv run pytest tests                 # 42 tests, no model downloads needed
 ```
 
 A second held-out set, [data/evaluation/holdout_v2.json](data/evaluation/holdout_v2.json),
@@ -44,8 +44,14 @@ uv run python -m src evaluate --cases data/evaluation/holdout_v2.json \
 A third, balanced set, [data/evaluation/holdout_v3.json](data/evaluation/holdout_v3.json)
 (15 answerable, 15 unanswerable: scenario questions, yes/no traps, mostly
 near-domain unanswerable ones), was written after the contrastive data was
-adopted. It is for the next decision only. `inspect-data` validates every
+adopted. It informed the switch to SmolLM2-360M. `inspect-data` validates every
 `holdout_*.json` file against all training data, including experiments.
+
+A fourth balanced set, [data/evaluation/holdout_v4.json](data/evaluation/holdout_v4.json)
+(15 answerable, 15 unanswerable), was written after the 360M switch. It is
+intended for **one** final evaluation of the current system, untouched by any
+decision. More of its answerable questions have near-verbatim answers in the
+policies, to measure over-escalation.
 
 `evaluate` regenerates only the marked results block of the report, so the
 hand-written analysis is preserved. Raw answers go to
