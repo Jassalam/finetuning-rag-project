@@ -13,7 +13,7 @@ The reference code in [solution/](solution/) is untouched.
 | [src/data.py](src/data.py) | Load policies, training, and evaluation data; validate IDs, sources, citations, and train/eval separation. |
 | [src/retrieval.py](src/retrieval.py) | One chunk per policy paragraph (keeps `doc_id`, `title`, `position`, `text`), MiniLM embeddings, Qdrant local index, top-k search with an evidence threshold. |
 | [src/prompts.py](src/prompts.py) | The single prompt format shared by training and both RAG systems (`[source-id] text` context). |
-| [src/training.py](src/training.py) | Real PEFT LoRA loop on SmolLM2-135M-Instruct, with prompt tokens masked from the loss. Saves the adapter plus a provenance summary. |
+| [src/training.py](src/training.py) | Real PEFT LoRA loop on SmolLM2-Instruct (360M by default), with prompt tokens masked from the loss. Saves the adapter plus a provenance summary. |
 | [src/generation.py](src/generation.py) | `base-only`, `rag-base`, and `rag-lora` answer paths. Each result is `answered`, `abstained`, or `rejected`; a reply is served only if it cites at least one retrieved source and invents none. |
 | [src/evaluation.py](src/evaluation.py) | Threshold calibration, shared retrieval metrics (recall@k, MRR), and per-system relevance, faithfulness, style, decision accuracy, and latency. Writes the report. |
 
@@ -48,10 +48,9 @@ adopted. It informed the switch to SmolLM2-360M. `inspect-data` validates every
 `holdout_*.json` file against all training data, including experiments.
 
 A fourth balanced set, [data/evaluation/holdout_v4.json](data/evaluation/holdout_v4.json)
-(15 answerable, 15 unanswerable), was written after the 360M switch. It is
-intended for **one** final evaluation of the current system, untouched by any
-decision. More of its answerable questions have near-verbatim answers in the
-policies, to measure over-escalation.
+(15 answerable, 15 unanswerable), was written after the 360M switch. It was used
+**once**, for the final evaluation of the current system, and changed nothing
+([reports/current/holdout_v4.md](reports/current/holdout_v4.md)).
 
 `evaluate` regenerates only the marked results block of the report, so the
 hand-written analysis is preserved. Raw answers go to
@@ -74,20 +73,26 @@ hand-written analysis is preserved. Raw answers go to
 The current system is SmolLM2-360M-Instruct with a LoRA adapter (seed 42), trained on
 the supplied examples plus 5 adopted contrastive abstention pairs:
 
-| Current system | Original 14 | holdout_v2 (20) | holdout_v3 (30) |
-| --- | ---: | ---: | ---: |
-| Decision accuracy (`rag-lora`) | 0.571 | 0.850 | 0.667 |
-| Unsafe answers served | 0 | 0 | 0 |
-| Answerable questions escalated | 6 of 10 | 2 of 8 | 7 of 15 |
-| Baseline RAG decision accuracy (same 360M, no adapter) | 0.357 | 0.400 | 0.233 |
+| Current system | Original 14 | holdout_v2 (20) | holdout_v3 (30) | holdout_v4 (30, final) |
+| --- | ---: | ---: | ---: | ---: |
+| Decision accuracy (`rag-lora`) | 0.571 | 0.850 | 0.667 | 0.567 |
+| Cost per case (pre-registered weights) | 0.429 | 0.400 | 0.700 | 0.600 |
+| Cost of "always escalate" (post hoc) | 0.714 | 0.400 | 0.500 | 0.500 |
+| Unsafe answers served | 0 | 0 | 0 | 0 |
+| Answerable questions escalated or rejected | 6 of 10 | 2 of 8 | 7 of 15 | 12 of 15 |
+| Baseline RAG decision accuracy (same 360M, no adapter) | 0.357 | 0.400 | 0.233 | 0.167 |
 
 Retrieval is perfect on supported cases in every set (recall@3 = MRR = 1.0). The
 360M base model was chosen by a pre-registered, blind, cost-weighted comparison
 on holdout_v3 (cost per case 0.856 vs. 1.256 for 135M). It was the first change
 that improved answer quality rather than trading coverage for caution.
 
-**Recommendation:** keep the hybrid as a cautious assistant with human
-escalation, not an unattended one. Over-escalation is now the largest cost.
+**Recommendation:** do not deploy it as a time-saver yet. Its proven value is
+safety: it served no unsafe answer on any set. On the final, untouched set it did
+not beat escalating every question (cost 0.600 vs. 0.500), because it
+escalated 12 of 15 answerable questions: 4 blocked by the retrieval threshold
+and 7 by the model despite strong evidence. The next step is fixing
+over-escalation, judged on a new set (v5) against an always-escalate baseline.
 The full history (first adapter, the failed and adopted abstention experiments,
 the coverage trade-off, the 360M comparison) and next steps are in
 [reports/evaluation_report.md](reports/evaluation_report.md).
