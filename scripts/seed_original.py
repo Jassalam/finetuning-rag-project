@@ -13,7 +13,13 @@ from src.config import Settings
 from src.data import load_evaluation
 from src.evaluation import aggregate, score_answer
 from src.generation import HFGenerator, answer_question
-base = Settings.from_env()
+# These results were produced with the 135M base model; pin it so the
+# script still reproduces them after 360M became the default.
+base = replace(
+    Settings.from_env(),
+    base_model="HuggingFaceTB/SmolLM2-135M-Instruct",
+    base_model_revision="12fd25f77366fa6b3b4b768ec3050bf629380bac",
+)
 files = {"main": (ROOT/"data/training/instruction_examples.jsonl",),
          "contrastive": (ROOT/"data/training/instruction_examples.jsonl", ROOT/"data/training/contrastive_abstention_examples.jsonl")}
 cases = load_evaluation(base.evaluation_file); by = {c.id: c for c in cases}

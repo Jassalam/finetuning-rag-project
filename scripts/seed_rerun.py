@@ -21,7 +21,13 @@ from src.training import train_adapter  # noqa: E402
 
 SEEDS = (42, 7, 123)
 OUT = ROOT / "artifacts" / "experiments" / "seeds"
-base = Settings.from_env()
+# These results were produced with the 135M base model; pin it so the
+# script still reproduces them after 360M became the default.
+base = replace(
+    Settings.from_env(),
+    base_model="HuggingFaceTB/SmolLM2-135M-Instruct",
+    base_model_revision="12fd25f77366fa6b3b4b768ec3050bf629380bac",
+)
 variants = {
     # Labels as in the reports: "main" = the first, supplied-only adapter.
     "main": (ROOT / "data/training/instruction_examples.jsonl",),

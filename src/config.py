@@ -10,8 +10,15 @@ from dotenv import load_dotenv
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
-DEFAULT_BASE_MODEL = "HuggingFaceTB/SmolLM2-135M-Instruct"
-DEFAULT_BASE_REVISION = "12fd25f77366fa6b3b4b768ec3050bf629380bac"
+# 360M became the main base model after the pre-registered comparison on
+# holdout_v3 (reports/experiments/v3_360m_comparison.md). Known models keep
+# pinned revisions so earlier results stay reproducible.
+PINNED_REVISIONS = {
+    "HuggingFaceTB/SmolLM2-360M-Instruct": "a10cc1512eabd3dde888204e902eca88bddb4951",
+    "HuggingFaceTB/SmolLM2-135M-Instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+}
+DEFAULT_BASE_MODEL = "HuggingFaceTB/SmolLM2-360M-Instruct"
+DEFAULT_BASE_REVISION = PINNED_REVISIONS[DEFAULT_BASE_MODEL]
 DEFAULT_EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 DEFAULT_EMBEDDING_REVISION = "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
 
@@ -72,7 +79,7 @@ class Settings:
             storage_path=root / storage if storage else None,
             base_model=base_model,
             base_model_revision=os.getenv("BASE_MODEL_REVISION")
-            or (DEFAULT_BASE_REVISION if base_model == DEFAULT_BASE_MODEL else None),
+            or PINNED_REVISIONS.get(base_model),
             embedding_model=embedding_model,
             embedding_revision=os.getenv("EMBEDDING_REVISION")
             or (DEFAULT_EMBEDDING_REVISION if embedding_model == DEFAULT_EMBEDDING_MODEL else None),

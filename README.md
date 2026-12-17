@@ -58,31 +58,32 @@ hand-written analysis is preserved. Raw answers go to
   (≤ 0.382), in [data/calibration/](data/calibration/).
 - Training data: `data/training/instruction_examples.jsonl` (supplied) +
   `data/training/contrastive_abstention_examples.jsonl` (adopted, see report).
+- Base model: `HuggingFaceTB/SmolLM2-360M-Instruct` (revision pinned). 135M is
+  still pinned and selectable with `BASE_MODEL`.
 - `TOP_K=3`, LoRA rank 8 / alpha 16 / dropout 0.05 on `q_proj`, `v_proj`,
   8 epochs, lr 2e-4, seed 42. Model revisions are pinned in [src/config.py](src/config.py).
 
 ### Results And Conclusion
 
-Current system on the original 14 cases (adapter trained on the supplied
-examples plus 5 adopted contrastive abstention pairs):
+The current system is SmolLM2-360M-Instruct with a LoRA adapter (seed 42), trained on
+the supplied examples plus 5 adopted contrastive abstention pairs:
 
-| System | Relevance | Faithfulness | Style | Decision acc. | Rejections |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| base-only | 0.036 | n/a | 0.929 | 0.643 | 0/14 |
-| rag-base | 0.214 | 0.214 | 0.214 | 0.214 | 11/14 |
-| rag-lora | 0.536 | 0.571 | 1.000 | 0.571 | 0/14 |
+| Current system | Original 14 | holdout_v2 (20) | holdout_v3 (30) |
+| --- | ---: | ---: | ---: |
+| Decision accuracy (`rag-lora`) | 0.571 | 0.850 | 0.667 |
+| Unsafe answers served | 0 | 0 | 0 |
+| Answerable questions escalated | 6 of 10 | 2 of 8 | 7 of 15 |
+| Baseline RAG decision accuracy (same 360M, no adapter) | 0.357 | 0.400 | 0.233 |
 
-Retrieval is perfect on supported cases (recall@3 = MRR = 1.0). The adapter
-fixes citation format and style. **Coverage trade-off:** across both held-out
-sets (34 cases) and three seeds, the current adapter ties the first,
-supplied-only adapter on decision accuracy (0.627 each). It escalates more
-answerable questions (5 of 10 on the original set), but served no policy
-reversals and almost no invented claims, where the first adapter served
-several. It was adopted as a safety choice.
+Retrieval is perfect on supported cases in every set (recall@3 = MRR = 1.0). The
+360M base model was chosen by a pre-registered, blind, cost-weighted comparison
+on holdout_v3 (cost per case 0.856 vs. 1.256 for 135M). It was the first change
+that improved answer quality rather than trading coverage for caution.
 
 **Recommendation:** keep the hybrid as a cautious assistant with human
-escalation, not an unattended one. History, both held-out sets, the failed and
-adopted abstention experiments, and next steps are in
+escalation, not an unattended one. Over-escalation is now the largest cost.
+The full history (first adapter, the failed and adopted abstention experiments,
+the coverage trade-off, the 360M comparison) and next steps are in
 [reports/evaluation_report.md](reports/evaluation_report.md).
 
 ---
