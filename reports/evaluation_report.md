@@ -419,9 +419,11 @@ handling the escalations the cautious adapter creates.
 1. **Fresh balanced held-out set (v3).** `holdout_v2` has informed two decisions and
    `cases.json` has some training overlap. Write ~30 new cases with a ~50/50
    answerable/unanswerable mix before the next change.
-2. **Cost-weighted decision metric.** Score wrong served answers, failed
-   abstentions, and unnecessary escalations with explicit costs (e.g. 3 / 2 / 1)
-   so the coverage–safety trade-off is a number, not a judgment call.
+2. **Cost-weighted decision metric (pre-registered).** Weights, blind labelling
+   rubric, and decision rule are fixed in
+   [experiments/cost_metric_preregistration.md](experiments/cost_metric_preregistration.md)
+   and [src/cost.py](../src/cost.py): escalation 1, incomplete 1, restated
+   non-answer 2, wrong or invented 3, unsafe 5.
 3. **Base-model size.** Train the same data on SmolLM2-360M-Instruct (already
    cached) and compare on v3 over 3 seeds.
 4. **Reduce indiscriminate caution.** Add answerable contrastive questions whose
