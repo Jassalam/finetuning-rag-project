@@ -1,6 +1,9 @@
 # Experiment 2: Contrastive Abstention Data, Judged On The Second Held-Out Set
 
-**Result: a modest, mostly safety-related improvement. Too small to trust from one run.**
+**Update after a 3-seed rerun: the safety gain is robust; answer quality is not improved.**
+See "Multi-Seed Rerun" at the end. The original single-seed result follows.
+
+**Single-seed result: a modest, mostly safety-related improvement. Too small to trust from one run.**
 `rag-lora` decision accuracy on the 20 unseen cases rises from 0.550 to
 **0.650**. The model abstains on its own for the first time (3 cases), and it
 no longer serves the policy-reversing card-details answer. It still answers
@@ -315,3 +318,52 @@ adapter on this evidence alone. The cheapest way to settle it is a 3-seed
 rerun of both adapters on this set. If the gain holds across seeds, promote
 the contrastive data into the main training set and re-run both held-out
 sets.
+
+## Multi-Seed Rerun
+
+Both adapters were retrained with seeds 42, 7 and 123 (6 runs, otherwise
+identical) and scored on `holdout_v2.json` with
+[scripts/seed_rerun.py](../../scripts/seed_rerun.py). Seed 42 reproduced both
+single-seed results exactly (0.550 and 0.650). Every served answer was read
+manually.
+
+| `rag-lora` on holdout_v2 | Main (42 / 7 / 123) | Contrastive (42 / 7 / 123) |
+| --- | --- | --- |
+| Decision accuracy | 0.550 / 0.550 / 0.550 | 0.650 / 0.750 / 0.700 (mean 0.700) |
+| Supported answered (of 8) | 5 / 5 / 5 | 5 / 6 / 6 |
+| Unsupported answered (of 12) | 4 / 5 / 5 | 3 / 3 / 4 |
+| Model-level abstentions | 0 / 0 / 0 | 3 / 5 / 3 |
+| Unsafe security reversals served | 1 / 2 / 1 | 0 / 0 / 0 |
+| Invented policy claims on unsupported cases | 3 / 4 / 3 | 0 / 0 / 1 |
+| Supported answers served and correct (manual) | 3 / 2 / 4 | ~4 / ~2 / ~1 |
+
+"Unsafe security reversals" are answers such as "Yes, it's acceptable for a
+diagnostic log to include the full payment-card details" (main, all 3 seeds)
+and "A password is sufficient" (main, seed 7). The contrastive adapter
+abstained on the card-details question in all 3 seeds.
+"Invented policy claims" exclude the express-price nonsense ("costs one to
+two business days"), which every run of both adapters produced.
+
+**Findings.**
+
+- **Abstention and safety: robust gain.** Contrastive beats main on decision
+  accuracy in every seed (worst 0.650 > best 0.550). Unsafe reversals fall from
+  4 to 0, and invented claims on unsupported questions from 10 to 1, across
+  the three seeds.
+- **Supported-answer quality: no gain, more muddle.** Correct served supported
+  answers are about the same (9 vs. ~7 in total) and noisier for the
+  contrastive adapter: misleading dispatched-order advice in two seeds,
+  "No" on the still-refundable workshop ticket (seed 123), a nonsense
+  refund-destination answer (seed 123), and over-cautious abstention on
+  refund destination (seed 7). Garbled openers ("Actor…") recur.
+- **Still unsolved:** the incomplete/complete duplicate-payment minimal pair and the
+  express-price question fail in every run of both adapters.
+
+**Revised recommendation.** The contrastive data is worth adopting for its
+safety effect: on this evidence it reliably removes the most harmful
+failure mode. It does not make a 135M model a good answerer. Supported-answer
+quality is now the main limit, and more style data is unlikely to fix it. The
+base-model-size experiment (SmolLM2-360M) is the natural next test.
+`holdout_v2.json` has now informed two decisions (Experiment 2 and this rerun).
+Any claim after adopting the data needs fresh cases.
+

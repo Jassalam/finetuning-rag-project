@@ -370,9 +370,15 @@ on `holdout_v2.json`. Full analysis:
 | Unsupported answered | 4 | 3 |
 | Unsafe policy reversals served | 1 | 0 |
 
-The direction is right, unlike Experiment 1. The model abstains on its own and
-stops reversing policy. But the gain is 2 net cases from one seed, so the main
-adapter is unchanged until a multi-seed rerun confirms it.
+The direction is right, unlike Experiment 1: the model abstains on its own
+and stops reversing policy.
+
+**3-seed rerun (seeds 42, 7, 123).** Decision accuracy is 0.550 in every main
+run and 0.650 / 0.750 / 0.700 for contrastive. Unsafe security reversals
+served fall from 4 to 0 across seeds, and invented claims on unsupported
+questions from 10 to 1. The quality of supported answers does not improve and
+is often muddled. The safety gain is robust and supports adopting the
+contrastive data. Supported-answer quality is now the main limit.
 
 ## Training And Inference Cost
 
