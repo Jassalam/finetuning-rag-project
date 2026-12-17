@@ -29,7 +29,7 @@ uv run python -m src calibrate      # evidence for MIN_SCORE (no eval cases used
 uv run python -m src train          # real LoRA training -> artifacts/support-lora-adapter/
 uv run python -m src ask --system rag-lora "Can support change an address after packing?"
 uv run python -m src evaluate       # all systems -> reports/evaluation_report.md
-uv run pytest tests                 # 42 tests, no model downloads needed
+uv run pytest tests                 # 43 tests, no model downloads needed
 ```
 
 A second held-out set, [data/evaluation/holdout_v2.json](data/evaluation/holdout_v2.json),
@@ -51,6 +51,13 @@ A fourth balanced set, [data/evaluation/holdout_v4.json](data/evaluation/holdout
 (15 answerable, 15 unanswerable), was written after the 360M switch. It was used
 **once**, for the final evaluation of the current system, and changed nothing
 ([reports/current/holdout_v4.md](reports/current/holdout_v4.md)).
+
+A fifth balanced set, [data/evaluation/holdout_v5.json](data/evaluation/holdout_v5.json)
+(15/15), was written before any over-escalation fix was designed. No model
+has run on it; it is reserved for one run of a fix that first wins in
+development (on v4). The first attempts, a lower threshold and training on real
+retrieval contexts, failed in development
+([reports/experiments/overescalation_dev.md](reports/experiments/overescalation_dev.md)).
 
 `evaluate` regenerates only the marked results block of the report, so the
 hand-written analysis is preserved. Raw answers go to

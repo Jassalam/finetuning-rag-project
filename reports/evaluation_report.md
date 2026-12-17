@@ -280,6 +280,26 @@ blind against the pre-registered rubric. Full write-up:
   have beaten both models in the v3 comparison (0.856 and 1.256). That
   baseline belongs in every future decision rule.
 
+## Experiment 3 (failed in development): Fixing Over-Escalation
+
+Full record: [experiments/overescalation_dev.md](experiments/overescalation_dev.md).
+holdout_v5 (15/15) was written first and has not been run; development used
+only v4 and calibration questions, with rough unblind labels.
+
+- **Threshold:** casually worded answerable questions (0.29–0.70) overlap
+  off-topic ones (up to 0.38). With the threshold off, the current model served
+  made-up answers to 6 of 20 off-topic questions and answered the blocked v4
+  questions badly. `MIN_SCORE` stays 0.44.
+- **Realistic training contexts:** 21 examples with real top-3 retrieval
+  contexts (abstention share unchanged) made the model answer 4–11 of 15
+  answerable v4 questions across seeds, but mostly wrongly (e.g. "30 hours
+  before a workshop" → not refundable; "keep publishing status updates?" →
+  "No"). Rough seed-mean cost ≈0.95 vs. 0.600. Not adopted, not run on v5.
+- **Conclusion:** most escalations are justified caution. The 360M model
+  cannot reliably apply a retrieved rule to a scenario, so the next lever is
+  model capability (a larger base model or deterministic rule checks), not
+  more data.
+
 ## Base Model Switch: SmolLM2-360M
 
 - **Decision:** after the pre-registered comparison on holdout_v3
@@ -492,17 +512,17 @@ handling the escalations the cautious adapter creates.
 
 ## Prioritized Next Experiments
 
-1. **Reduce over-escalation, judged on v5.** It is the dominant cost (12 of 15
-   answerable questions on v4). (a) Recalibrate the threshold on paraphrased
-   customer questions (not eval cases); 4 of the v4 escalations were
-   threshold blocks. (b) Add answerable contrastive questions whose answer is
-   verbatim in the context. Pre-register a rule that must beat both the current
-   system and "always escalate".
+1. **Reduce over-escalation with a more capable model, judged on v5.** Threshold
+   and data changes failed in development (Experiment 3). Try SmolLM2-1.7B-Instruct
+   or deterministic checks for numeric rules; require a win on v4 across seeds,
+   then pre-register a rule that must beat both the current system and "always
+   escalate", and run it once on v5.
 2. **Independent re-labelling.** Have a second person label the blind items
    from v3 (89) and v4 (34) and report agreement. Every decision so far rests
    on one labeller.
-3. **Fresh held-out set (v5).** All four sets have now been used; v4 must not
-   be used to tune the fix above.
+3. **Keep v5 untouched.** It is written and validated
+   ([data/evaluation/holdout_v5.json](../data/evaluation/holdout_v5.json)) but
+   reserved for one run of a candidate that wins in development.
 4. **Seed stability.** One 360M seed was permissive. Measure how often that
    happens (e.g. 5–10 seeds) before relying on any single training run.
 5. **Semantic faithfulness check.** An LLM judge or second human, reported

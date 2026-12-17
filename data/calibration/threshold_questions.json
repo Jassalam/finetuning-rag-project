@@ -1,5 +1,5 @@
 {
-  "description": "Questions used ONLY to choose MIN_SCORE. Supported examples are the training questions (loaded from data/training). These unsupported questions were written for calibration and are not evaluation cases.",
+  "description": "Questions used ONLY for threshold analysis; none are evaluation cases. `calibrate` scores the training questions as supported and `unsupported` (off-topic) as unsupported. `supported_paraphrases` are casually worded answerable customer questions written for the over-escalation analysis (reports/experiments/overescalation_dev.md); they overlap the off-topic scores, so they are recorded but not used to set MIN_SCORE.",
   "unsupported": [
     "What is the office Wi-Fi password for guests?",
     "Who won the company football tournament last year?",
@@ -10,6 +10,40 @@
     "How much vacation do new employees receive?",
     "Which printer should I use for colour posters?",
     "Does Northstar sell gift cards in physical stores?",
-    "What interest rate does the customer's credit card charge?"
+    "What interest rate does the customer's credit card charge?",
+    "Is the gym in the basement open on weekends?",
+    "Who do I ask about my payslip?",
+    "What's the best pizza place near the office?",
+    "When is the fire drill this month?",
+    "How do I get a new building access badge?",
+    "Can I work from home on Mondays?",
+    "Where are the spare chairs stored?",
+    "Who is the new head of marketing?",
+    "What streaming service does the break room TV use?",
+    "How do I join the book club?"
+  ],
+  "supported_paraphrases": [
+    "I returned something I bought a couple of weeks back, how do I get my money?",
+    "My card got billed two times for one order, what do you need from me?",
+    "Can I still get my workshop seat refunded, it's next week?",
+    "The class is tomorrow morning, can I cancel my ticket for cash back?",
+    "Where does my refund actually land once it's approved?",
+    "When will my stuff show up if I went with the regular delivery?",
+    "I paid for the fast delivery, how quick is that?",
+    "I typed my street wrong, can you fix it before it ships?",
+    "The box is already on a truck, can I get it sent somewhere else?",
+    "I want to quit my monthly plan, do I keep using it until the month ends?",
+    "I'm on the yearly plan and it's been two months, can I get some money back?",
+    "Can I freeze my membership while I travel?",
+    "How long can my plan stay frozen?",
+    "Do I get to pick which day the freeze starts?",
+    "Your agent asked for my login code from my phone, is that normal?",
+    "I can't get into my account anymore, what now?",
+    "My phone with the authenticator app broke, how do I prove it's me?",
+    "Someone weird logged into my account last night, what should I do?",
+    "Your app is down, where can I see what's going on?",
+    "How often will you post news while the service is broken?",
+    "What am I allowed to leave in the log file I send you?",
+    "I'm about to email you a log, should I strip out my card number first?"
   ]
 }

@@ -108,3 +108,16 @@ def test_holdout_v4_is_balanced_and_unseen(settings, policies, training, evaluat
     assert report.ok, report.errors
     assert not [w for w in report.warnings if w.startswith("v4-") or "evaluation case v4-" in w], report.warnings
     assert sum(not c.should_abstain for c in v4) == sum(c.should_abstain for c in v4) == 15
+
+
+def test_holdout_v5_is_balanced_and_unseen(settings, policies, training, evaluation):
+    from src.data import load_evaluation, load_training
+
+    evaluation_dir = settings.evaluation_file.parent
+    earlier = [c for v in ("v2", "v3", "v4") for c in load_evaluation(evaluation_dir / f"holdout_{v}.json")]
+    v5 = load_evaluation(evaluation_dir / "holdout_v5.json")
+    experiments = load_training(settings.knowledge_base_dir.parent / "experiments" / "abstention_examples.jsonl")
+    report = validate_data(policies, training + experiments, evaluation + earlier + v5)
+    assert report.ok, report.errors
+    assert not [w for w in report.warnings if w.startswith("v5-") or "evaluation case v5-" in w], report.warnings
+    assert sum(not c.should_abstain for c in v5) == sum(c.should_abstain for c in v5) == 15
