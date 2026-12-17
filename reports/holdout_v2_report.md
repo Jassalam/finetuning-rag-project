@@ -1,5 +1,10 @@
 # Northstar Hybrid RAG + LoRA — Second Held-Out Set (Baseline)
 
+> **Historical record.** This report scores the *first*, supplied-only adapter.
+> The current adapter (with the adopted contrastive pairs) scores 0.650 on this
+> set. See [experiments/contrastive_holdout_v2.md](experiments/contrastive_holdout_v2.md)
+> and "Coverage Trade-Off" in [evaluation_report.md](evaluation_report.md).
+
 **Result: the first benchmark was optimistic.** On 20 new cases that no
 training run or tuning decision has seen, `rag-lora` decision accuracy falls
 from 0.786 (original 14 cases) to **0.550**. A manual read finds only **3 of

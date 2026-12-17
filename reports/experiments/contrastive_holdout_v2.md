@@ -13,7 +13,7 @@ muddled. The gain is 2 net cases out of 20, from one training seed.
 ## Setup
 
 - **Data:** the supplied 16 examples plus 5 contrastive pairs in
-  [data/experiments/contrastive_abstention_examples.jsonl](../../data/experiments/contrastive_abstention_examples.jsonl).
+  [data/training/contrastive_abstention_examples.jsonl](../../data/training/contrastive_abstention_examples.jsonl) (moved from `data/experiments/` when adopted).
   Each pair uses one policy paragraph as context twice, once with a question it answers (cited
   reply) and once with a question it does not (escalation reply).
   Abstention targets: 6 of 26 (23%), versus 13 of 28 in the failed Experiment 1.
@@ -23,7 +23,7 @@ muddled. The gain is 2 net cases out of 20, from one training seed.
 - **Held constant:** base model, LoRA settings, 8 epochs, lr, seed 42,
   retriever, `MIN_SCORE=0.44`, prompt, rubric. Training loss 1.29 → 0.29.
 - **Reproduce:**
-  `EXTRA_TRAINING_FILES=data/experiments/contrastive_abstention_examples.jsonl ADAPTER_PATH=artifacts/experiments/contrastive-adapter`
+  the default `TRAINING_FILES` (since adoption) with `ADAPTER_PATH=artifacts/experiments/contrastive-adapter`
   for `train` and `evaluate --cases data/evaluation/holdout_v2.json`.
 
 _The generated block below covers all three systems. Only `rag-lora` uses the
@@ -367,3 +367,11 @@ base-model-size experiment (SmolLM2-360M) is the natural next test.
 `holdout_v2.json` has now informed two decisions (Experiment 2 and this rerun).
 Any claim after adopting the data needs fresh cases.
 
+## Adopted, With A Coverage Cost
+
+The contrastive data was adopted into the main adapter. Scoring all 6 seed
+adapters on the original 14 cases then showed the other side of the trade-off.
+The contrastive adapter escalates 5–6 of 10 answerable questions (decision
+accuracy 0.571 / 0.500 / 0.500 vs. 0.786 / 0.714 / 0.714). Over both held-out
+sets the two adapters tie at 0.627. See "Coverage Trade-Off" in
+[../evaluation_report.md](../evaluation_report.md).

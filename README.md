@@ -50,34 +50,34 @@ hand-written analysis is preserved. Raw answers go to
 - `MIN_SCORE=0.44` (template default 0.30): the midpoint between training
   policy questions (≥ 0.499) and a separate off-topic calibration set
   (≤ 0.382), in [data/calibration/](data/calibration/).
+- Training data: `data/training/instruction_examples.jsonl` (supplied) +
+  `data/training/contrastive_abstention_examples.jsonl` (adopted, see report).
 - `TOP_K=3`, LoRA rank 8 / alpha 16 / dropout 0.05 on `q_proj`, `v_proj`,
   8 epochs, lr 2e-4, seed 42. Model revisions are pinned in [src/config.py](src/config.py).
 
 ### Results And Conclusion
 
+Current system on the original 14 cases (adapter trained on the supplied
+examples plus 5 adopted contrastive abstention pairs):
+
 | System | Relevance | Faithfulness | Style | Decision acc. | Rejections |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | base-only | 0.036 | n/a | 0.929 | 0.643 | 0/14 |
 | rag-base | 0.214 | 0.214 | 0.214 | 0.214 | 11/14 |
-| rag-lora | 0.679 | 0.786 | 0.929 | 0.786 | 1/14 |
+| rag-lora | 0.536 | 0.571 | 1.000 | 0.571 | 0/14 |
 
 Retrieval is perfect on supported cases (recall@3 = MRR = 1.0). The adapter
-mostly fixes citation format and concise style, and it also improves evidence
-use. A manual review still finds 3 misleading served answers, and no system
-abstains on near-domain unsupported questions. **Recommendation: revise.**
-Keep the cheap adapter, but add near-domain abstention training data and a
-semantic faithfulness check before serving.
+fixes citation format and style. **Coverage trade-off:** across both held-out
+sets (34 cases) and three seeds, the current adapter ties the first,
+supplied-only adapter on decision accuracy (0.627 each). It escalates more
+answerable questions (5 of 10 on the original set), but served no policy
+reversals and almost no invented claims, where the first adapter served
+several. It was adopted as a safety choice.
 
-A first try at the abstention fix failed: 12 one-sided abstention examples
-made the adapter refuse 8 of 10 answerable questions (decision accuracy
-0.786 → 0.357). It is kept as a documented experiment in
-[data/experiments/](data/experiments/) and the report, and the main adapter
-uses the supplied training data only.
-
-On a second held-out set written afterwards (20 unseen cases), `rag-lora` drops
-to 0.550 decision accuracy and only 3 of 9 served answers are correct. See
-[reports/holdout_v2_report.md](reports/holdout_v2_report.md). See the
-[report](reports/evaluation_report.md) for the full analysis.
+**Recommendation:** keep the hybrid as a cautious assistant with human
+escalation, not an unattended one. History, both held-out sets, the failed and
+adopted abstention experiments, and next steps are in
+[reports/evaluation_report.md](reports/evaluation_report.md).
 
 ---
 

@@ -15,6 +15,12 @@ DEFAULT_BASE_REVISION = "12fd25f77366fa6b3b4b768ec3050bf629380bac"
 DEFAULT_EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 DEFAULT_EMBEDDING_REVISION = "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
 
+# Supplied examples first, then the adopted contrastive abstention pairs
+# (Experiment 2, adopted after a 3-seed rerun on holdout_v2).
+DEFAULT_TRAINING_FILES = (
+    "data/training/instruction_examples.jsonl,data/training/contrastive_abstention_examples.jsonl"
+)
+
 # LoRA hyperparameters are fixed in code so the report can state them exactly.
 LORA_RANK = 8
 LORA_ALPHA = 16
@@ -52,7 +58,9 @@ class Settings:
         storage = os.getenv("VECTOR_STORAGE_PATH", "")
         settings = cls(
             knowledge_base_dir=root / "data" / "knowledge_base",
-            training_files=(root / "data" / "training" / "instruction_examples.jsonl",)
+            training_files=tuple(
+                root / p.strip() for p in (os.getenv("TRAINING_FILES") or DEFAULT_TRAINING_FILES).split(",") if p.strip()
+            )
             + tuple(
                 root / p.strip() for p in os.getenv("EXTRA_TRAINING_FILES", "").split(",") if p.strip()
             ),

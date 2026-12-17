@@ -23,8 +23,12 @@ SEEDS = (42, 7, 123)
 OUT = ROOT / "artifacts" / "experiments" / "seeds"
 base = Settings.from_env()
 variants = {
-    "main": base.training_files[:1],
-    "contrastive": base.training_files[:1] + (ROOT / "data/experiments/contrastive_abstention_examples.jsonl",),
+    # Labels as in the reports: "main" = the first, supplied-only adapter.
+    "main": (ROOT / "data/training/instruction_examples.jsonl",),
+    "contrastive": (
+        ROOT / "data/training/instruction_examples.jsonl",
+        ROOT / "data/training/contrastive_abstention_examples.jsonl",
+    ),
 }
 
 cases = load_evaluation(base.holdout_file)
