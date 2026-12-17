@@ -27,6 +27,7 @@ class Settings:
     knowledge_base_dir: Path
     training_files: tuple[Path, ...]  # supplied examples first, then supplementary files
     evaluation_file: Path
+    holdout_file: Path  # second held-out set, written after the first benchmark
     calibration_file: Path
     adapter_path: Path
     reports_dir: Path
@@ -56,6 +57,7 @@ class Settings:
                 root / p.strip() for p in os.getenv("EXTRA_TRAINING_FILES", "").split(",") if p.strip()
             ),
             evaluation_file=root / "data" / "evaluation" / "cases.json",
+            holdout_file=root / "data" / "evaluation" / "holdout_v2.json",
             calibration_file=root / "data" / "calibration" / "threshold_questions.json",
             adapter_path=root / (os.getenv("ADAPTER_PATH") or "artifacts/support-lora-adapter"),
             reports_dir=root / "reports",

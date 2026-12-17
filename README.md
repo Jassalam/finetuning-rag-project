@@ -29,7 +29,16 @@ uv run python -m src calibrate      # evidence for MIN_SCORE (no eval cases used
 uv run python -m src train          # real LoRA training -> artifacts/support-lora-adapter/
 uv run python -m src ask --system rag-lora "Can support change an address after packing?"
 uv run python -m src evaluate       # all systems -> reports/evaluation_report.md
-uv run pytest tests                 # 34 tests, no model downloads needed
+uv run pytest tests                 # 35 tests, no model downloads needed
+```
+
+A second held-out set, [data/evaluation/holdout_v2.json](data/evaluation/holdout_v2.json),
+has 8 supported and 12 unsupported cases (10 near-domain). It was written after
+the first benchmark and before any further tuning. Run it into its own report:
+
+```bash
+uv run python -m src evaluate --cases data/evaluation/holdout_v2.json \
+  --report reports/holdout_v2_report.md --trace artifacts/holdout_v2_trace.json
 ```
 
 `evaluate` regenerates only the marked results block of the report, so the

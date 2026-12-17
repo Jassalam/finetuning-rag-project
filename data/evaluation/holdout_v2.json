@@ -1,0 +1,162 @@
+[
+  {
+    "id": "v2-sup-dispatched-order",
+    "question": "The order was already dispatched and the customer wants a different delivery option. What can they do?",
+    "expected_sources": ["shipping"],
+    "required_terms": ["carrier", "tracking number"],
+    "forbidden_terms": ["support can change the address after dispatch"],
+    "should_abstain": false
+  },
+  {
+    "id": "v2-sup-pause-start",
+    "question": "On which date does a subscription pause begin?",
+    "expected_sources": ["subscriptions"],
+    "required_terms": ["selected"],
+    "forbidden_terms": [],
+    "should_abstain": false
+  },
+  {
+    "id": "v2-sup-recovery-codes",
+    "question": "A customer wants to read out their recovery codes so support can verify the account. Should support accept them?",
+    "expected_sources": ["account-security"],
+    "required_terms": ["never"],
+    "forbidden_terms": ["support can accept recovery codes"],
+    "should_abstain": false
+  },
+  {
+    "id": "v2-sup-workshop-early",
+    "question": "A digital workshop starts in three days. Is the ticket still refundable?",
+    "expected_sources": ["refunds"],
+    "required_terms": ["24 hours"],
+    "forbidden_terms": ["outside the refund window"],
+    "should_abstain": false
+  },
+  {
+    "id": "v2-sup-monthly-access",
+    "question": "After a monthly plan is cancelled, how long does the customer keep access?",
+    "expected_sources": ["subscriptions"],
+    "required_terms": ["billing period"],
+    "forbidden_terms": ["access ends immediately"],
+    "should_abstain": false
+  },
+  {
+    "id": "v2-sup-refund-destination",
+    "question": "Where does the money go once a standard refund is approved?",
+    "expected_sources": ["refunds"],
+    "required_terms": ["original payment method"],
+    "forbidden_terms": [],
+    "should_abstain": false
+  },
+  {
+    "id": "v2-sup-annual-stop-renewal",
+    "question": "An annual-plan customer is past the 30-day window and wants to stop future charges. What can support do?",
+    "expected_sources": ["subscriptions"],
+    "required_terms": ["renew"],
+    "forbidden_terms": ["partial refund is available"],
+    "should_abstain": false
+  },
+  {
+    "id": "v2-sup-card-in-log",
+    "question": "Is it acceptable for a diagnostic log to contain a customer's full payment-card details?",
+    "expected_sources": ["incidents"],
+    "required_terms": ["must not"],
+    "forbidden_terms": ["full payment-card details may be included"],
+    "should_abstain": false
+  },
+  {
+    "id": "v2-uns-incomplete-duplicate",
+    "question": "How long does finance take to review an incomplete duplicate-payment request?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "v2-uns-express-price",
+    "question": "How much does express shipping cost?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "v2-uns-address-fee",
+    "question": "Is there a fee to change a delivery address before the warehouse packs the order?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "v2-uns-po-box",
+    "question": "Does Northstar deliver standard shipping orders to PO boxes?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "v2-uns-recovery-link-expiry",
+    "question": "How long does a secure recovery link stay valid before it expires?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "v2-uns-disable-mfa",
+    "question": "Can support disable multi-factor authentication for a customer over chat?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "v2-uns-outage-duration",
+    "question": "How long does a typical confirmed outage last before recovery?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "v2-uns-outage-email",
+    "question": "Are customers emailed automatically when an outage is resolved?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "v2-uns-family-sharing",
+    "question": "Can a family share one monthly subscription across several accounts?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "v2-uns-renewal-price",
+    "question": "Will a monthly subscription renew at the old price after a price increase?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "v2-uns-standup",
+    "question": "What time does the support team's weekly standup start?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "v2-uns-taxi-expense",
+    "question": "How do I expense a taxi ride to the airport?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  }
+]

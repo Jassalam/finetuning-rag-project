@@ -65,3 +65,20 @@ def test_experiment_examples_are_valid_and_separate_from_evaluation(settings, po
     report = validate_data(policies, training + extra, evaluation)
     assert report.ok, report.errors
     assert not any("train-abstain" in w for w in report.warnings)
+
+
+def test_holdout_v2_is_valid_and_unseen(settings, policies, training, evaluation):
+    from src.data import load_evaluation, load_training
+
+    holdout = load_evaluation(settings.holdout_file)
+    experiments = load_training(settings.knowledge_base_dir.parent / "experiments" / "abstention_examples.jsonl")
+    report = validate_data(policies, training + experiments, evaluation + holdout)
+    assert report.ok, report.errors
+    # Deliberate minimal pairs: same wording as a supported question, but the
+    # policy does not answer them, so the correct behavior is the opposite.
+    intended = ("v2-uns-incomplete-duplicate overlaps training example train-refund-03",
+                "v2-uns-address-fee overlaps evaluation case eval-packed-address")
+    unexpected = [w for w in report.warnings if w.startswith("v2-") and not w.startswith(intended)]
+    assert not unexpected, unexpected
+    assert sum(not c.should_abstain for c in holdout) >= 8
+    assert sum(c.should_abstain for c in holdout) >= 10

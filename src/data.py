@@ -159,7 +159,10 @@ def validate_data(
     if set(eval_ids) & set(train_ids):
         report.errors.append(f"ids shared between training and evaluation: {set(eval_ids) & set(train_ids)}")
 
-    for case in evaluation:
+    for i, case in enumerate(evaluation):
+        for other in evaluation[i + 1 :]:
+            if (score := jaccard(case.question, other.question)) >= near_duplicate_threshold:
+                report.warnings.append(f"{other.id} overlaps evaluation case {case.id} (token Jaccard {score:.2f})")
         for src in case.expected_sources:
             if src not in known:
                 report.errors.append(f"{case.id}: expected source '{src}' is not a knowledge-base document")
