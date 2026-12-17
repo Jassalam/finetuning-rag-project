@@ -424,8 +424,12 @@ handling the escalations the cautious adapter creates.
    [experiments/cost_metric_preregistration.md](experiments/cost_metric_preregistration.md)
    and [src/cost.py](../src/cost.py): escalation 1, incomplete 1, restated
    non-answer 2, wrong or invented 3, unsafe 5.
-3. **Base-model size.** Train the same data on SmolLM2-360M-Instruct (already
-   cached) and compare on v3 over 3 seeds.
+3. **Base-model size (done).** On `holdout_v3`, with 3 seeds and the
+   pre-registered cost rule, SmolLM2-360M beat the 135M adapter: seed-mean cost
+   0.856 vs. 1.256, 0 unsafe answers each. It is the first change that improved
+   answer quality, but one 360M seed was unstable. See
+   [experiments/v3_360m_comparison.md](experiments/v3_360m_comparison.md).
+   Adopting it as the main base model is a separate decision.
 4. **Reduce indiscriminate caution.** Add answerable contrastive questions whose
    answer is verbatim in the context, or lower abstention targets to ~15%, and
    check that escalations of answerable questions drop without bringing back

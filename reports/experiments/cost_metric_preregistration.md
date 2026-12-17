@@ -102,3 +102,11 @@ difference", not as a win for either side.
 Whether either system may serve customers unattended. That needs a separate,
 stricter bar, for example zero unsafe answers and a cost below a target.
 That bar is not set here.
+
+## Outcome (recorded after the run, not an amendment)
+
+Run without amendments. Seed-mean cost per case on `holdout_v3.json`:
+135M 1.256, 360M 0.856. Unsafe answers served: 0 and 0. Under the rule above,
+**the 360M candidate is preferred.** Full results and caveats:
+[v3_360m_comparison.md](v3_360m_comparison.md).
+
