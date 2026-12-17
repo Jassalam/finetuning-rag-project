@@ -1,0 +1,58 @@
+from dataclasses import replace
+
+from src.data import EvaluationCase, validate_data
+
+
+def test_supplied_data_passes_contracts(policies, training, evaluation):
+    report = validate_data(policies, training, evaluation)
+    assert report.ok, report.errors
+
+
+def test_every_training_example_has_required_fields(training):
+    for ex in training:
+        assert ex.id and ex.context and ex.question and ex.answer and ex.reference_ids
+
+
+def test_known_overlap_is_reported_as_warning(policies, training, evaluation):
+    report = validate_data(policies, training, evaluation)
+    assert any("eval-annual-refund" in w and "train-subscription-02" in w for w in report.warnings)
+
+
+def test_unknown_training_source_is_an_error(policies, training, evaluation):
+    bad = [replace(training[0], reference_ids=["warranty"])] + training[1:]
+    report = validate_data(policies, bad, evaluation)
+    assert any("warranty" in e for e in report.errors)
+
+
+def test_answer_citing_outside_reference_ids_is_an_error(policies, training, evaluation):
+    bad = [replace(training[0], answer="Refund it. [shipping]")] + training[1:]
+    assert not validate_data(policies, bad, evaluation).ok
+
+
+def test_duplicate_evaluation_ids_are_an_error(policies, training, evaluation):
+    report = validate_data(policies, training, evaluation + [evaluation[0]])
+    assert any("duplicate evaluation id" in e for e in report.errors)
+
+
+def test_evaluation_copied_into_training_is_an_error(policies, training, evaluation):
+    leaked = EvaluationCase(
+        id="eval-leak",
+        question=training[0].question,
+        expected_sources=["refunds"],
+        required_terms=[],
+        forbidden_terms=[],
+        should_abstain=False,
+    )
+    report = validate_data(policies, training, evaluation + [leaked])
+    assert any("exact copy" in e for e in report.errors)
+
+
+def test_policy_ids_are_filename_stems(policies):
+    assert {p.doc_id for p in policies} == {
+        "account-security",
+        "incidents",
+        "refunds",
+        "response-style",
+        "shipping",
+        "subscriptions",
+    }

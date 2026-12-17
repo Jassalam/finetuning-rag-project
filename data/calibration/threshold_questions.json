@@ -1,0 +1,15 @@
+{
+  "description": "Questions used ONLY to choose MIN_SCORE. Supported examples are the training questions (loaded from data/training). These unsupported questions were written for calibration and are not evaluation cases.",
+  "unsupported": [
+    "What is the office Wi-Fi password for guests?",
+    "Who won the company football tournament last year?",
+    "How do I book a meeting room on the third floor?",
+    "When is the next team offsite planned?",
+    "Can I bring my dog to work on Fridays?",
+    "What is the dress code for the holiday party?",
+    "How much vacation do new employees receive?",
+    "Which printer should I use for colour posters?",
+    "Does Northstar sell gift cards in physical stores?",
+    "What interest rate does the customer's credit card charge?"
+  ]
+}

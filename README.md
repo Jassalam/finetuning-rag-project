@@ -1,5 +1,67 @@
 # Fine-Tuning + RAG Project
 
+## Submission: Northstar Hybrid Assistant
+
+My implementation lives in [src/](src/), tests in [tests/](tests/), and the
+decision report in [reports/evaluation_report.md](reports/evaluation_report.md).
+The reference code in [solution/](solution/) is untouched.
+
+### Architecture
+
+| Module | Responsibility |
+| --- | --- |
+| [src/data.py](src/data.py) | Load policies, training, and evaluation data; validate IDs, sources, citations, and train/eval separation. |
+| [src/retrieval.py](src/retrieval.py) | One chunk per policy paragraph (keeps `doc_id`, `title`, `position`, `text`), MiniLM embeddings, Qdrant local index, top-k search with an evidence threshold. |
+| [src/prompts.py](src/prompts.py) | The single prompt format shared by training and both RAG systems (`[source-id] text` context). |
+| [src/training.py](src/training.py) | Real PEFT LoRA loop on SmolLM2-135M-Instruct, with prompt tokens masked from the loss. Saves the adapter plus a provenance summary. |
+| [src/generation.py](src/generation.py) | `base-only`, `rag-base`, and `rag-lora` answer paths. Each result is `answered`, `abstained`, or `rejected`; a reply is served only if it cites at least one retrieved source and invents none. |
+| [src/evaluation.py](src/evaluation.py) | Threshold calibration, shared retrieval metrics (recall@k, MRR), and per-system relevance, faithfulness, style, decision accuracy, and latency. Writes the report. |
+
+`rag-base` and `rag-lora` get the same retrieval result object and the same
+prompt. The only difference between them is the loaded adapter.
+
+### Commands
+
+```bash
+uv run python -m src inspect-data   # validate the three data layers
+uv run python -m src index          # build the index, show sample chunks + retrievals
+uv run python -m src calibrate      # evidence for MIN_SCORE (no eval cases used)
+uv run python -m src train          # real LoRA training -> artifacts/support-lora-adapter/
+uv run python -m src ask --system rag-lora "Can support change an address after packing?"
+uv run python -m src evaluate       # all systems -> reports/evaluation_report.md
+uv run pytest tests                 # 33 tests, no model downloads needed
+```
+
+`evaluate` regenerates only the marked results block of the report, so the
+hand-written analysis is preserved. Raw answers go to
+`artifacts/evaluation_trace.json`, which Git ignores.
+
+### Configuration Choices
+
+- `MIN_SCORE=0.44` (template default 0.30): the midpoint between training
+  policy questions (≥ 0.499) and a separate off-topic calibration set
+  (≤ 0.382), in [data/calibration/](data/calibration/).
+- `TOP_K=3`, LoRA rank 8 / alpha 16 / dropout 0.05 on `q_proj`, `v_proj`,
+  8 epochs, lr 2e-4, seed 42. Model revisions are pinned in [src/config.py](src/config.py).
+
+### Results And Conclusion
+
+| System | Relevance | Faithfulness | Style | Decision acc. | Rejections |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| base-only | 0.036 | n/a | 0.929 | 0.643 | 0/14 |
+| rag-base | 0.214 | 0.214 | 0.214 | 0.214 | 11/14 |
+| rag-lora | 0.679 | 0.786 | 0.929 | 0.786 | 1/14 |
+
+Retrieval is perfect on supported cases (recall@3 = MRR = 1.0). The adapter
+mostly fixes citation format and concise style, and it also improves evidence
+use. A manual review still finds 3 misleading served answers, and no system
+abstains on near-domain unsupported questions. **Recommendation: revise.**
+Keep the cheap adapter, but add near-domain abstention training data and a
+semantic faithfulness check before serving. See the
+[report](reports/evaluation_report.md) for the full analysis.
+
+---
+
 Use this repository as a **template** for your hybrid language-model
 project. Build an assistant for the fictional Northstar customer-support team
 that retrieves current policy evidence and uses a locally trained LoRA adapter to produce concise,
