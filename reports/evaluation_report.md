@@ -7,7 +7,10 @@ answers on 9 of 10 supported questions. A manual read shows the gain is real
 but not yet safe to ship: 3 of the 9 served answers open with a misleading
 claim, and neither system abstains on the two near-domain unsupported
 questions. The adapter is cheap (15 s training, 1.8 MB, ~0.03 s extra latency), so the
-next step is to fix its training data, not drop it. A first attempt at that,
+next step is to fix its training data, not drop it. A second held-out set
+written afterwards confirms the direction but lowers confidence: on 20 unseen
+cases decision accuracy is 0.550 and only 3 of 9 served answers are correct
+(see "Second Held-Out Set" below). A first attempt at that,
 naive abstention examples (Experiment 1), made things much worse and is
 recorded below as a failed experiment.
 
@@ -333,6 +336,25 @@ included"). The perfect style score is an artifact: abstentions score 1 on style
   experiment can be reproduced with
   `EXTRA_TRAINING_FILES=data/experiments/abstention_examples.jsonl ADAPTER_PATH=artifacts/experiments/abstention-adapter`
   for `train` and `evaluate --report <other path>`.
+
+## Second Held-Out Set (baseline, no changes)
+
+20 new cases (8 supported, 12 unsupported, 10 of them near-domain) were committed
+before any model ran on them and scored with the unchanged system. Full
+analysis: [holdout_v2_report.md](holdout_v2_report.md).
+
+| rag-lora | Original 14 cases | New 20 cases |
+| --- | ---: | ---: |
+| Decision accuracy | 0.786 | 0.550 |
+| Faithfulness proxy | 0.786 | 0.550 |
+| Supported answered | 9/10 | 5/8 |
+| Served answers manually correct | 6/9 | 3/9 |
+| Model-level abstentions | 0 | 0 |
+
+`rag-base` scored 0.300 decision accuracy on the new set. The first benchmark
+overstated the adapter: on unseen questions it still fixes citation format,
+but serves wrong or invented answers as often as correct ones, including a
+policy-reversing "Yes" on full card details in logs.
 
 ## Training And Inference Cost
 

@@ -72,7 +72,11 @@ A first try at the abstention fix failed: 12 one-sided abstention examples
 made the adapter refuse 8 of 10 answerable questions (decision accuracy
 0.786 → 0.357). It is kept as a documented experiment in
 [data/experiments/](data/experiments/) and the report, and the main adapter
-uses the supplied training data only. See the
+uses the supplied training data only.
+
+On a second held-out set written afterwards (20 unseen cases), `rag-lora` drops
+to 0.550 decision accuracy and only 3 of 9 served answers are correct. See
+[reports/holdout_v2_report.md](reports/holdout_v2_report.md). See the
 [report](reports/evaluation_report.md) for the full analysis.
 
 ---
