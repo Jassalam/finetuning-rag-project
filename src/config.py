@@ -16,6 +16,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 PINNED_REVISIONS = {
     "HuggingFaceTB/SmolLM2-360M-Instruct": "a10cc1512eabd3dde888204e902eca88bddb4951",
     "HuggingFaceTB/SmolLM2-135M-Instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "HuggingFaceTB/SmolLM2-1.7B-Instruct": "31b70e2e869a7173562077fd711b654946d38674",
 }
 DEFAULT_BASE_MODEL = "HuggingFaceTB/SmolLM2-360M-Instruct"
 DEFAULT_BASE_REVISION = PINNED_REVISIONS[DEFAULT_BASE_MODEL]

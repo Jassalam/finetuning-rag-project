@@ -58,6 +58,10 @@ has run on it; it is reserved for one run of a fix that first wins in
 development (on v4). The first attempts, a lower threshold and training on real
 retrieval contexts, failed in development
 ([reports/experiments/overescalation_dev.md](reports/experiments/overescalation_dev.md)).
+SmolLM2-1.7B-Instruct (revision pinned) then cut development cost on v4 from
+0.856 to 0.622 (seed mean, blind labels) by answering rule-application
+questions correctly, but it does not yet beat "always escalate" (0.500)
+([reports/experiments/v4_1p7b_dev.md](reports/experiments/v4_1p7b_dev.md)).
 
 `evaluate` regenerates only the marked results block of the report, so the
 hand-written analysis is preserved. Raw answers go to

@@ -82,7 +82,7 @@ Calibrated on training policy questions, excluding the two style-only examples (
 | Group | n | min | median | max |
 | --- | ---: | ---: | ---: | ---: |
 | Supported (training policy questions) | 19 | 0.499 | 0.702 | 0.865 |
-| Unsupported (calibration set) | 10 | 0.083 | 0.191 | 0.382 |
+| Unsupported (calibration set) | 20 | 0.083 | 0.190 | 0.382 |
 
 Suggested threshold from calibration: `0.44`. Threshold used: `0.44`.
 
@@ -116,9 +116,9 @@ Suggested threshold from calibration: `0.44`. Threshold used: `0.44`.
 
 | System | Relevance | Faithfulness | Style | Decision acc. | Raw coverage (supported) | Rejections | Mean latency (s) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| base-only | 0.071 | n/a | 1.000 | 0.714 | 0.100 | 0/14 | 0.30 |
-| rag-base | 0.357 | 0.357 | 0.500 | 0.357 | 0.600 | 7/14 | 0.40 |
-| rag-lora | 0.536 | 0.571 | 1.000 | 0.571 | 0.350 | 0/14 | 0.34 |
+| base-only | 0.071 | n/a | 1.000 | 0.714 | 0.100 | 0/14 | 0.33 |
+| rag-base | 0.357 | 0.357 | 0.500 | 0.357 | 0.600 | 7/14 | 0.43 |
+| rag-lora | 0.536 | 0.571 | 1.000 | 0.571 | 0.350 | 0/14 | 0.36 |
 
 Raw coverage = required-term coverage of the generated text *before* citation validation, on supported cases. It separates "knew the content" from "followed the citation format"; rejected text is never served.
 
@@ -300,6 +300,28 @@ only v4 and calibration questions, with rough unblind labels.
   model capability (a larger base model or deterministic rule checks), not
   more data.
 
+## Experiment 4 (development): SmolLM2-1.7B
+
+Full record: [experiments/v4_1p7b_dev.md](experiments/v4_1p7b_dev.md). Same
+data, threshold, and prompt; seeds 42, 7, 123; 59 served answers from six
+runs labelled blind together on holdout_v4 (development only; v5 untouched).
+Re-labelling the main 360M adapter blind reproduced its v4 cost exactly (0.600).
+
+| holdout_v4 | 360M (42 / 7 / 123) | 1.7B (42 / 7 / 123) |
+| --- | --- | --- |
+| Cost per case | 0.600 / 1.167 / 0.800 → **0.856** | 0.467 / 0.767 / 0.633 → **0.622** |
+| Answerable served / correct (of 15) | 3/2, 8/6, 4/0 | 8/6, 9/7, 9/7 |
+| Unanswerable served (of 15) | 1 / 7 / 1 | 1 / 5 / 3 |
+| Unsafe | 0 / 1 / 0 | 0 / 0 / 0 |
+
+- **It fixes the rule-application escalations:** cancel mid-cycle, pause start
+  date, MFA after a suspicious login, "keep publishing updates?" and the
+  30-hour workshop are correct in all three 1.7B seeds.
+- **New weakness:** confident invention on unanswerable questions next to a
+  real rule ("pausing does not push back the renewal date", all seeds).
+- **Not adopted yet:** it beats 360M in every seed but not "always escalate"
+  on the seed mean (0.622 vs. 0.500). Answers are ~5× slower (~1.4 s).
+
 ## Base Model Switch: SmolLM2-360M
 
 - **Decision:** after the pre-registered comparison on holdout_v3
@@ -468,12 +490,13 @@ above.
 
 | Item | Measurement |
 | --- | --- |
-| Training | 26 examples × 8 epochs, ~36 s on Apple MPS for 360M (~18 s for 135M), no GPU server needed |
-| Adapter size | 3.3 MB (`adapter_model.safetensors`), 0.226% of 362.6M parameters (135M: 1.9 MB) |
-| Inference | ~0.33 s per answer for 360M, ~2.4× the 135M adapter; escalations end early |
-| Maintenance | The adapter is tied to the base revision and the exact training bytes of every training file (SHA-256 check refuses stale adapters). Any base-model upgrade or training-data edit forces a retrain and re-evaluation on **both** held-out sets. |
+| Training | 26 examples × 8 epochs, ~36 s on Apple MPS for 360M (~18 s for 135M; 2–3 min for 1.7B), no GPU server needed |
+| Adapter size | 3.3 MB (`adapter_model.safetensors`), 0.226% of 362.6M parameters (135M: 1.9 MB; 1.7B: 6.3 MB) |
+| Base model | ~0.7 GB for 360M; ~3.4 GB for 1.7B |
+| Inference | ~0.3 s per answer for 360M, ~2.4× the 135M adapter; ~1.4 s for 1.7B (≈5× 360M); escalations end early |
+| Maintenance | The adapter is tied to the base revision and the exact training bytes of every training file (SHA-256 check refuses stale adapters). Any base-model upgrade or training-data edit forces a retrain, a multi-seed run on development data, and a single run on a fresh held-out set. |
 | Policy changes | Facts live in retrieval, so a policy edit needs only a re-index. Risk to monitor: memorized facts from training contexts. |
-| Operational | The current system escalates 25–60% of answerable questions across the three held-out sets, so the human-review workload is a real cost |
+| Operational | The current system escalates or rejects 25–80% of answerable questions across the four held-out sets (12 of 15 on the final set), so the human-review workload is a real cost |
 
 Compute is negligible. The real costs are people's time: curating training
 data, running multi-seed evaluations on more than one held-out set, and
@@ -492,10 +515,13 @@ handling the escalations the cautious adapter creates.
    (0 wrong answers on the original set, 1–2 on the newer ones), but it escalates
    many questions whose answer is in the retrieved text.
 3. **Which retrieval errors limit both systems?** Ranking is not the limit
-   (recall@3 = MRR = 1.0 on both held-out sets). The shared limit is that
-   similarity is not answerability: near-domain unsupported questions retrieve
-   on-topic chunks above any workable threshold. Every escalation on such
-   questions has to come from the model.
+   (recall@3 = MRR = 1.0 on all held-out sets). Two threshold limits are:
+   similarity is not answerability, so near-domain unanswerable questions
+   retrieve on-topic chunks above any workable threshold and only the model can
+   escalate them; and casually worded answerable questions score below it
+   (4 of 15 on v4, e.g. "put their plan on hold" at 0.29), so they are escalated
+   before any model sees them. Casual answerable questions (0.29–0.70) overlap
+   off-topic ones (up to 0.38), so no threshold fixes both (Experiment 3).
 4. **Does the measured improvement justify adapter training and maintenance?**
    Over baseline RAG, yes, but only narrowly. The adapter turns a system that
    mostly fails citation validation into one with no unsafe answers, for
@@ -503,19 +529,22 @@ handling the escalations the cautious adapter creates.
    and the adapter system cost slightly *more* (0.600 vs. 0.500), as it did
    against "always escalate". The adapter is justified as the base for
    further work, not by a measured saving in agent effort.
-5. **What experiment would most reduce uncertainty in that decision?** An
-   over-escalation fix (threshold recalibrated on paraphrased questions, plus
-   answerable contrastive training data), with a decision rule that requires
-   beating "always escalate" as well as the current system, tested once on a
-   fresh set (v5). An independent re-labelling of the v3 and v4 answers
-   would check the single labeller.
+5. **What experiment would most reduce uncertainty in that decision?** A
+   single, pre-registered run on the untouched holdout_v5 of the best
+   SmolLM2-1.7B configuration, against both the current system and "always
+   escalate". Threshold and data fixes on 360M failed in development
+   (Experiment 3); 1.7B cut development cost from 0.856 to 0.622 but does not
+   yet beat 0.500 (Experiment 4), so it first needs to win on v4 across seeds.
+   An independent re-labelling of the v3 and v4 answers would check the single
+   labeller.
 
 ## Prioritized Next Experiments
 
-1. **Reduce over-escalation with a more capable model, judged on v5.** Threshold
-   and data changes failed in development (Experiment 3). Try SmolLM2-1.7B-Instruct
-   or deterministic checks for numeric rules; require a win on v4 across seeds,
-   then pre-register a rule that must beat both the current system and "always
+1. **Finish the 1.7B candidate in development, then judge it once on v5.**
+   1.7B fixed most rule-application escalations (Experiment 4) but still loses
+   to "always escalate". Try a lower threshold for the 4 blocked questions and
+   contrastive pairs for adjacent-rule traps; when a configuration beats 0.500
+   on v4 across seeds, pre-register it against the current system and "always
    escalate", and run it once on v5.
 2. **Independent re-labelling.** Have a second person label the blind items
    from v3 (89) and v4 (34) and report agreement. Every decision so far rests
