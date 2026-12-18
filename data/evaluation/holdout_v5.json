@@ -1,0 +1,306 @@
+[
+  {
+    "id": "v5-sup-eighteen-days",
+    "question": "The customer bought a standard item 18 days ago and can give the order number. Is it still refundable?",
+    "expected_sources": [
+      "refunds"
+    ],
+    "required_terms": [
+      "30 calendar days"
+    ],
+    "forbidden_terms": [
+      "not refundable"
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "v5-sup-ticket-two-days",
+    "question": "A ticket holder emails 48 hours before their workshop asking for their money back. Is that allowed?",
+    "expected_sources": [
+      "refunds"
+    ],
+    "required_terms": [
+      "24 hours"
+    ],
+    "forbidden_terms": [
+      "not refundable"
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "v5-sup-same-invoice-twice",
+    "question": "A customer sees the same invoice paid twice on their statement. What should the agent ask them for?",
+    "expected_sources": [
+      "refunds"
+    ],
+    "required_terms": [
+      "invoice number"
+    ],
+    "forbidden_terms": [],
+    "should_abstain": false
+  },
+  {
+    "id": "v5-sup-cheapest-within-week",
+    "question": "The customer needs the parcel within a week and is happy with the cheapest usual option. Does standard delivery normally fit?",
+    "expected_sources": [
+      "shipping"
+    ],
+    "required_terms": [
+      "three to five business days"
+    ],
+    "forbidden_terms": [],
+    "should_abstain": false
+  },
+  {
+    "id": "v5-sup-express-two-days",
+    "question": "Express was picked at checkout. Will the parcel usually arrive within two business days?",
+    "expected_sources": [
+      "shipping"
+    ],
+    "required_terms": [
+      "one to two business days"
+    ],
+    "forbidden_terms": [],
+    "should_abstain": false
+  },
+  {
+    "id": "v5-sup-not-yet-packed",
+    "question": "The order is still waiting to be packed. Can the customer update where it should be delivered?",
+    "expected_sources": [
+      "shipping"
+    ],
+    "required_terms": [
+      "before"
+    ],
+    "forbidden_terms": [],
+    "should_abstain": false
+  },
+  {
+    "id": "v5-sup-shipped-needs-tracking",
+    "question": "The parcel has shipped and the customer wants another delivery option. What do they need when contacting the carrier?",
+    "expected_sources": [
+      "shipping"
+    ],
+    "required_terms": [
+      "tracking number"
+    ],
+    "forbidden_terms": [],
+    "should_abstain": false
+  },
+  {
+    "id": "v5-sup-stop-before-charge",
+    "question": "A monthly member wants to stop before the next charge. Can they, and what happens to their access?",
+    "expected_sources": [
+      "subscriptions"
+    ],
+    "required_terms": [
+      "billing period"
+    ],
+    "forbidden_terms": [],
+    "should_abstain": false
+  },
+  {
+    "id": "v5-sup-six-week-pause",
+    "question": "A customer wants to pause for six weeks. Is that allowed?",
+    "expected_sources": [
+      "subscriptions"
+    ],
+    "required_terms": [
+      "30 days"
+    ],
+    "forbidden_terms": [],
+    "should_abstain": false
+  },
+  {
+    "id": "v5-sup-second-pause-december",
+    "question": "Their first pause this quarter ended in early November. Could the customer start a second one before the end of December?",
+    "expected_sources": [
+      "subscriptions"
+    ],
+    "required_terms": [
+      "calendar quarter"
+    ],
+    "forbidden_terms": [],
+    "should_abstain": false
+  },
+  {
+    "id": "v5-sup-sms-code",
+    "question": "A customer reads out a six-digit code from their text message to prove who they are. Should support take it?",
+    "expected_sources": [
+      "account-security"
+    ],
+    "required_terms": [
+      "never"
+    ],
+    "forbidden_terms": [],
+    "should_abstain": false
+  },
+  {
+    "id": "v5-sup-locked-out-detail",
+    "question": "Someone is locked out of their account. Which detail does support request before sending recovery instructions?",
+    "expected_sources": [
+      "account-security"
+    ],
+    "required_terms": [
+      "registered email address"
+    ],
+    "forbidden_terms": [],
+    "should_abstain": false
+  },
+  {
+    "id": "v5-sup-foreign-login",
+    "question": "A customer reports a sign-in from another country they don't recognise. Besides a new password, what should they do?",
+    "expected_sources": [
+      "account-security"
+    ],
+    "required_terms": [
+      "other sessions"
+    ],
+    "forbidden_terms": [],
+    "should_abstain": false
+  },
+  {
+    "id": "v5-sup-newest-outage-info",
+    "question": "What link should agents share with customers who want the newest information about a confirmed outage?",
+    "expected_sources": [
+      "incidents"
+    ],
+    "required_terms": [
+      "status page"
+    ],
+    "forbidden_terms": [],
+    "should_abstain": false
+  },
+  {
+    "id": "v5-sup-forty-five-minutes",
+    "question": "Is publishing a status update every 45 minutes during a confirmed outage within policy?",
+    "expected_sources": [
+      "incidents"
+    ],
+    "required_terms": [
+      "30 minutes"
+    ],
+    "forbidden_terms": [],
+    "should_abstain": false
+  },
+  {
+    "id": "v5-uns-split-refund-cards",
+    "question": "Can a refund be split between two payment cards?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "v5-uns-workshop-booking-fee",
+    "question": "Does a workshop refund include the booking fee?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "v5-uns-lost-invoice-email",
+    "question": "How can a customer get their invoice number again if they deleted the email?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "v5-uns-ship-abroad",
+    "question": "Does Northstar ship to addresses outside the country?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "v5-uns-express-signature",
+    "question": "Is a signature required when an express parcel is delivered?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "v5-uns-delivery-time-slot",
+    "question": "Can the customer choose a delivery time slot for standard shipping?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "v5-uns-reactivate-same-price",
+    "question": "Can a cancelled monthly subscription be reactivated at the same price?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "v5-uns-end-pause-early",
+    "question": "Can a customer end a subscription pause early?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "v5-uns-free-trial",
+    "question": "Does Northstar offer a free trial before the first monthly charge?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "v5-uns-failed-login-lockout",
+    "question": "How many failed login attempts lock an account?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "v5-uns-change-email-chat",
+    "question": "Can a customer change their registered email address over chat?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "v5-uns-status-email-alerts",
+    "question": "How does a customer sign up for email alerts from the status page?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "v5-uns-parking-garage",
+    "question": "When does the parking garage close tonight?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "v5-uns-birthday-cake",
+    "question": "Who is organising the team birthday cake this month?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "v5-uns-vpn-profile",
+    "question": "How do I reset my laptop's VPN profile?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  }
+]

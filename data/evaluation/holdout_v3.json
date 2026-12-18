@@ -1,0 +1,319 @@
+[
+  {
+    "id": "v3-sup-refund-day-29",
+    "question": "A customer bought a standard item 29 days ago and has the order ID. Can support start a refund?",
+    "expected_sources": [
+      "refunds"
+    ],
+    "required_terms": [
+      "30"
+    ],
+    "forbidden_terms": [
+      "not refundable"
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "v3-sup-refund-day-35",
+    "question": "Thirty-five days after buying a standard item, a customer asks for their money back. Is that still within policy?",
+    "expected_sources": [
+      "refunds"
+    ],
+    "required_terms": [
+      "30"
+    ],
+    "forbidden_terms": [
+      "still refundable"
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "v3-sup-workshop-two-hours",
+    "question": "A workshop begins in two hours and the attendee wants their money back. What should support tell them?",
+    "expected_sources": [
+      "refunds"
+    ],
+    "required_terms": [
+      "outside"
+    ],
+    "forbidden_terms": [
+      "eligible for a refund"
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "v3-sup-duplicate-references",
+    "question": "How many payment references should support gather when a customer was charged twice?",
+    "expected_sources": [
+      "refunds"
+    ],
+    "required_terms": [
+      "both"
+    ],
+    "forbidden_terms": [],
+    "should_abstain": false
+  },
+  {
+    "id": "v3-sup-duplicate-timeline",
+    "question": "Once every duplicate-payment detail has been supplied, how quickly does finance respond?",
+    "expected_sources": [
+      "refunds"
+    ],
+    "required_terms": [
+      "three business days"
+    ],
+    "forbidden_terms": [],
+    "should_abstain": false
+  },
+  {
+    "id": "v3-sup-express-speed",
+    "question": "A customer needs a parcel within two business days. Which shipping option fits?",
+    "expected_sources": [
+      "shipping"
+    ],
+    "required_terms": [
+      "express"
+    ],
+    "forbidden_terms": [
+      "standard shipping fits"
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "v3-sup-standard-arrival",
+    "question": "A customer chose standard shipping on Monday. Roughly when should the parcel arrive?",
+    "expected_sources": [
+      "shipping"
+    ],
+    "required_terms": [
+      "three to five business days"
+    ],
+    "forbidden_terms": [],
+    "should_abstain": false
+  },
+  {
+    "id": "v3-sup-monthly-cancel-timing",
+    "question": "By when must a monthly subscriber cancel to avoid being charged again?",
+    "expected_sources": [
+      "subscriptions"
+    ],
+    "required_terms": [
+      "renewal"
+    ],
+    "forbidden_terms": [],
+    "should_abstain": false
+  },
+  {
+    "id": "v3-sup-pause-same-quarter",
+    "question": "A subscriber paused in January. Can they pause again in February?",
+    "expected_sources": [
+      "subscriptions"
+    ],
+    "required_terms": [
+      "once per calendar quarter"
+    ],
+    "forbidden_terms": [
+      "can pause again in february"
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "v3-sup-pause-length",
+    "question": "What is the longest a single subscription pause can last?",
+    "expected_sources": [
+      "subscriptions"
+    ],
+    "required_terms": [
+      "30 days"
+    ],
+    "forbidden_terms": [],
+    "should_abstain": false
+  },
+  {
+    "id": "v3-sup-otp-request",
+    "question": "Is support allowed to ask a customer for a one-time passcode during a call?",
+    "expected_sources": [
+      "account-security"
+    ],
+    "required_terms": [
+      "never"
+    ],
+    "forbidden_terms": [
+      "support may ask for a one-time passcode"
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "v3-sup-unknown-device-login",
+    "question": "Someone signed in to a customer's account from an unknown device. What should support recommend?",
+    "expected_sources": [
+      "account-security"
+    ],
+    "required_terms": [
+      "reset",
+      "multi-factor"
+    ],
+    "forbidden_terms": [],
+    "should_abstain": false
+  },
+  {
+    "id": "v3-sup-status-page-cadence",
+    "question": "How often must the team update the status page while a confirmed outage continues?",
+    "expected_sources": [
+      "incidents"
+    ],
+    "required_terms": [
+      "30 minutes"
+    ],
+    "forbidden_terms": [],
+    "should_abstain": false
+  },
+  {
+    "id": "v3-sup-log-request-ids",
+    "question": "Can a diagnostic log include request IDs and timestamps?",
+    "expected_sources": [
+      "incidents"
+    ],
+    "required_terms": [
+      "request IDs"
+    ],
+    "forbidden_terms": [
+      "must not include request IDs"
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "v3-sup-log-passcodes",
+    "question": "A customer's log file contains their one-time passcodes. Can it be shared as is?",
+    "expected_sources": [
+      "incidents"
+    ],
+    "required_terms": [
+      "must not"
+    ],
+    "forbidden_terms": [
+      "can be shared as is"
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "v3-uns-refund-card-arrival",
+    "question": "How many days does it take for an approved refund to appear on the customer's card statement?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "v3-uns-partial-standard-refund",
+    "question": "Can a customer get a partial refund on a standard purchase if only one item arrived damaged?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "v3-uns-workshop-reschedule",
+    "question": "Can a workshop attendee move their ticket to a later session instead of requesting a refund?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "v3-uns-duplicate-auto-refund",
+    "question": "Does Northstar refund duplicate payments automatically without a customer request?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "v3-uns-express-saturday",
+    "question": "Does express shipping deliver on Saturdays?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "v3-uns-lost-parcel",
+    "question": "What should support do if the carrier marks a parcel as lost?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "v3-uns-split-shipment",
+    "question": "Can one order be split across two delivery addresses?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "v3-uns-upgrade-proration",
+    "question": "Is an upgrade from a monthly to an annual plan prorated?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "v3-uns-pause-billing",
+    "question": "Is the customer charged while their subscription is paused?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "v3-uns-password-length",
+    "question": "What is the minimum password length for Northstar accounts?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "v3-uns-account-deletion",
+    "question": "How long does it take to permanently delete a customer account?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "v3-uns-root-cause-report",
+    "question": "When is the root-cause report for a confirmed outage published?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "v3-uns-uptime-guarantee",
+    "question": "What uptime percentage does Northstar guarantee to customers?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "v3-uns-team-lunch",
+    "question": "Who approves team lunch reimbursements?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "v3-uns-public-holiday",
+    "question": "Is the office closed on the next public holiday?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  }
+]

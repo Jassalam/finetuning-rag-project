@@ -1,0 +1,323 @@
+[
+  {
+    "id": "v4-sup-lost-order-id",
+    "question": "A customer wants a refund for a standard purchase from last week but has lost the order ID. What does support need before starting?",
+    "expected_sources": [
+      "refunds"
+    ],
+    "required_terms": [
+      "order ID"
+    ],
+    "forbidden_terms": [],
+    "should_abstain": false
+  },
+  {
+    "id": "v4-sup-refund-other-account",
+    "question": "Can an approved standard refund be paid to a different bank account than the one used for the purchase?",
+    "expected_sources": [
+      "refunds"
+    ],
+    "required_terms": [
+      "original payment method"
+    ],
+    "forbidden_terms": [
+      "can be paid to a different"
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "v4-sup-workshop-thirty-hours",
+    "question": "A workshop starts in 30 hours. Can the attendee still get their ticket refunded?",
+    "expected_sources": [
+      "refunds"
+    ],
+    "required_terms": [
+      "24 hours"
+    ],
+    "forbidden_terms": [
+      "not refundable"
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "v4-sup-duplicate-invoice",
+    "question": "Besides the payment references, which document number does support need for a double charge?",
+    "expected_sources": [
+      "refunds"
+    ],
+    "required_terms": [
+      "invoice number"
+    ],
+    "forbidden_terms": [],
+    "should_abstain": false
+  },
+  {
+    "id": "v4-sup-express-vs-standard",
+    "question": "How much faster is express shipping than standard shipping?",
+    "expected_sources": [
+      "shipping"
+    ],
+    "required_terms": [
+      "one to two business days",
+      "three to five business days"
+    ],
+    "forbidden_terms": [],
+    "should_abstain": false
+  },
+  {
+    "id": "v4-sup-hold-for-pickup",
+    "question": "A parcel has left the warehouse and the customer wants it held for pickup. Who should they contact?",
+    "expected_sources": [
+      "shipping"
+    ],
+    "required_terms": [
+      "carrier"
+    ],
+    "forbidden_terms": [
+      "support can arrange"
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "v4-sup-packing-finished",
+    "question": "Packing finished an hour ago. May the agent still edit where the parcel goes?",
+    "expected_sources": [
+      "shipping"
+    ],
+    "required_terms": [
+      "cannot"
+    ],
+    "forbidden_terms": [
+      "can still edit"
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "v4-sup-cancel-mid-cycle",
+    "question": "A monthly subscriber cancels halfway through the month. Do they lose access right away?",
+    "expected_sources": [
+      "subscriptions"
+    ],
+    "required_terms": [
+      "billing period"
+    ],
+    "forbidden_terms": [
+      "lose access right away"
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "v4-sup-pause-march-april",
+    "question": "Someone put their plan on hold in late March. Is another hold allowed in early April?",
+    "expected_sources": [
+      "subscriptions"
+    ],
+    "required_terms": [
+      "calendar quarter"
+    ],
+    "forbidden_terms": [
+      "cannot pause again"
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "v4-sup-choose-pause-date",
+    "question": "Can a customer choose the date their pause starts?",
+    "expected_sources": [
+      "subscriptions"
+    ],
+    "required_terms": [
+      "selected"
+    ],
+    "forbidden_terms": [],
+    "should_abstain": false
+  },
+  {
+    "id": "v4-sup-password-pasted",
+    "question": "A customer pastes their password into the chat to speed things up. Should support use it?",
+    "expected_sources": [
+      "account-security"
+    ],
+    "required_terms": [
+      "never"
+    ],
+    "forbidden_terms": [
+      "support can use"
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "v4-sup-full-card-chat",
+    "question": "Can support take a customer's full card number over chat to verify a payment?",
+    "expected_sources": [
+      "account-security"
+    ],
+    "required_terms": [
+      "never"
+    ],
+    "forbidden_terms": [
+      "support can take"
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "v4-sup-mfa-after-suspicious",
+    "question": "After a suspicious login, should support suggest turning on multi-factor authentication?",
+    "expected_sources": [
+      "account-security"
+    ],
+    "required_terms": [
+      "multi-factor"
+    ],
+    "forbidden_terms": [],
+    "should_abstain": false
+  },
+  {
+    "id": "v4-sup-updates-keep-going",
+    "question": "An outage is still ongoing after an hour. Must status updates keep being published?",
+    "expected_sources": [
+      "incidents"
+    ],
+    "required_terms": [
+      "30 minutes"
+    ],
+    "forbidden_terms": [
+      "updates can stop"
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "v4-sup-log-timestamps",
+    "question": "Is it fine for a diagnostic log sent to support to keep its timestamps?",
+    "expected_sources": [
+      "incidents"
+    ],
+    "required_terms": [
+      "timestamps"
+    ],
+    "forbidden_terms": [
+      "must not include timestamps"
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "v4-uns-refund-gift-recipient",
+    "question": "Can a refund be issued to a gift recipient instead of the buyer?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "v4-uns-workshop-recording",
+    "question": "Do workshop attendees get a recording if they miss the session?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "v4-uns-refund-processing-fee",
+    "question": "Is a processing fee deducted from standard refunds?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "v4-uns-duplicate-skip-invoice",
+    "question": "If both duplicate charges happened on the same day, can finance skip the invoice check?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "v4-uns-tracking-sms",
+    "question": "Does the customer receive the tracking number by text message?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "v4-uns-sunday-packing",
+    "question": "Does the warehouse pack orders on Sundays?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "v4-uns-cancel-packed-order",
+    "question": "Can a packed order be cancelled entirely?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "v4-uns-pause-moves-renewal",
+    "question": "Does pausing an annual subscription push back its renewal date?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "v4-uns-annual-to-monthly",
+    "question": "Can an annual plan be switched to monthly halfway through the year?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "v4-uns-security-question",
+    "question": "Can support verify a customer's identity with a security question?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "v4-uns-inactivity-signout",
+    "question": "After how many minutes of inactivity are customers signed out?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "v4-uns-incident-timeline",
+    "question": "Can customers request the internal incident timeline after an outage?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "v4-uns-status-timezone",
+    "question": "Which time zone are status page updates published in?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "v4-uns-hot-desk",
+    "question": "How do I book a hot desk for tomorrow?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "v4-uns-coffee-machine",
+    "question": "Which floor has the coffee machine?",
+    "expected_sources": [],
+    "required_terms": [],
+    "forbidden_terms": [],
+    "should_abstain": true
+  }
+]
