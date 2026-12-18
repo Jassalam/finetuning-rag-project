@@ -118,7 +118,7 @@ def answer_question(
     if retrieval is None:
         if index is None or settings is None:
             raise ValueError("RAG systems need an index and settings, or a precomputed retrieval")
-        retrieval = index.search(question, settings.top_k, settings.min_score)
+        retrieval = index.search(question, settings.top_k, settings.min_score, settings.context_min_score)
 
     if not retrieval.supported:
         return Answer(

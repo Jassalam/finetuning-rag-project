@@ -29,7 +29,7 @@ uv run python -m src calibrate      # evidence for MIN_SCORE (no eval cases used
 uv run python -m src train          # real LoRA training -> artifacts/support-lora-adapter/
 uv run python -m src ask --system rag-lora "Can support change an address after packing?"
 uv run python -m src evaluate       # all systems -> reports/evaluation_report.md
-uv run pytest tests                 # 43 tests, no model downloads needed
+uv run pytest tests                 # 45 tests, no model downloads needed
 ```
 
 A second held-out set, [data/evaluation/holdout_v2.json](data/evaluation/holdout_v2.json),
@@ -72,6 +72,10 @@ hand-written analysis is preserved. Raw answers go to
 - `MIN_SCORE=0.44` (template default 0.30): the midpoint between training
   policy questions (≥ 0.499) and a separate off-topic calibration set
   (≤ 0.382), in [data/calibration/](data/calibration/).
+- `CONTEXT_MIN_SCORE` (optional, empty by default = `MIN_SCORE`): a separate floor
+  for context chunks after the top one. Tried in development (gate 0.30,
+  context 0.44) and not adopted; see
+  [reports/experiments/v4_1p7b_dev.md](reports/experiments/v4_1p7b_dev.md).
 - Training data: `data/training/instruction_examples.jsonl` (supplied) +
   `data/training/contrastive_abstention_examples.jsonl` (adopted, see report).
 - Base model: `HuggingFaceTB/SmolLM2-360M-Instruct` (revision pinned). 135M is

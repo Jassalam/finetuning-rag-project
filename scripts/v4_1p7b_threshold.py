@@ -1,16 +1,18 @@
-"""Development: the Experiment 4 SmolLM2-1.7B adapters with MIN_SCORE=0.30 on holdout_v4. Never reads holdout_v5.
+"""Development: the Experiment 4 SmolLM2-1.7B adapters with other thresholds on holdout_v4. Never reads holdout_v5.
 
-The threshold was fixed before this run from data/calibration/threshold_questions.json
-only: 0.30 keeps 20 of 22 casually worded answerable calibration questions
-(lowest 0.291, 0.297) and lets 2 of 20 off-topic ones through (0.304, 0.382).
-Lowering the threshold also admits weaker 2nd/3rd chunks into the context, so
-every case is re-answered. An answer whose text is identical to the
-Experiment 4 answer for the same case keeps its blind label from there; only
-new texts are labelled (blind: model fixed, seed hidden, shuffled).
+Configurations (answer gate MIN_SCORE, context floor CONTEXT_MIN_SCORE):
+  t030     Experiment 5: gate 0.30, context 0.30 (one threshold for both).
+  gate030  Experiment 6: gate 0.30, context = top chunk + others >= 0.44.
+The gate 0.30 was fixed from data/calibration/threshold_questions.json only:
+it keeps 20 of 22 casually worded answerable calibration questions (lowest
+0.291, 0.297) and lets 2 of 20 off-topic ones through (0.304, 0.382).
+Every case is re-answered. An answer whose text is identical to an earlier
+answer (Experiment 4 or 5) for the same case keeps that blind label; only new
+texts are labelled (blind: model fixed, seed hidden, shuffled).
 
-  uv run python scripts/v4_1p7b_threshold.py run     # answer v4 + off-topic calibration, write blind file
-  (label the items with "label": null in artifacts/experiments/v4_1p7b_t030/labels/to_label.json)
-  uv run python scripts/v4_1p7b_threshold.py score
+  uv run python scripts/v4_1p7b_threshold.py run CONFIG     # answer v4 + off-topic calibration, write blind file
+  (label the items with "label": null in artifacts/experiments/v4_1p7b_CONFIG/labels/to_label.json)
+  uv run python scripts/v4_1p7b_threshold.py score CONFIG
 """
 
 from __future__ import annotations
@@ -32,31 +34,44 @@ from src.generation import HFGenerator, answer_question  # noqa: E402
 
 MODEL = "HuggingFaceTB/SmolLM2-1.7B-Instruct"
 SEEDS = (42, 7, 123)
-MIN_SCORE = 0.30
+CONFIGS = {"t030": (0.30, None), "gate030": (0.30, 0.44)}
 CASES_FILE = ROOT / "data" / "evaluation" / "holdout_v4.json"
 CALIBRATION = ROOT / "data" / "calibration" / "threshold_questions.json"
 EXP4 = ROOT / "artifacts" / "experiments" / "v4_1p7b"
-OUT = ROOT / "artifacts" / "experiments" / "v4_1p7b_t030"
 BLIND_SEED = 30
 
 
-def _exp4_labels() -> dict[tuple[str, str], str]:
-    """(case_id, answer text) -> label from Experiment 4's blind labelling."""
-    labels = read_labels(EXP4 / "labels")
-    answers = json.loads((EXP4 / "answers.json").read_text())
-    return {(a["case_id"], a["text"]): labels[(a["run"], a["case_id"])]
-            for a in answers if (a["run"], a["case_id"]) in labels}
+def _out(config: str) -> Path:
+    return ROOT / "artifacts" / "experiments" / f"v4_1p7b_{config}"
 
 
-def run() -> None:
-    base = replace(Settings.from_env(), min_score=MIN_SCORE)
+def _known_labels(config: str) -> dict[tuple[str, str], str]:
+    """(case_id, answer text) -> label from earlier blind labelling (Experiment 4, then 5)."""
+    known = {}
+    for d in [EXP4] + [_out(c) for c in CONFIGS if c != config]:
+        if not (d / "labels" / "to_label.json").exists():
+            continue
+        try:
+            labels = read_labels(d / "labels")
+        except ValueError:
+            continue
+        for a in json.loads((d / "answers.json").read_text()):
+            if (a["run"], a["case_id"]) in labels:
+                known.setdefault((a["case_id"], a["text"]), labels[(a["run"], a["case_id"])])
+    return known
+
+
+def run(config: str) -> None:
+    gate, context = CONFIGS[config]
+    out = _out(config)
+    base = replace(Settings.from_env(), min_score=gate, context_min_score=context)
     cases = load_evaluation(CASES_FILE)
     offtopic = json.loads(CALIBRATION.read_text())["unsupported"]
     index = _build_index(base)
-    retrievals = {c.id: index.search(c.question, base.top_k, MIN_SCORE) for c in cases}
+    retrievals = {c.id: index.search(c.question, base.top_k, gate, context) for c in cases}
     answers, offtopic_rows = [], []
     for seed in SEEDS:
-        run_name = f"1.7b-t030-seed{seed}"
+        run_name = f"1.7b-{config}-seed{seed}"
         s = replace(base, base_model=MODEL, base_model_revision=PINNED_REVISIONS[MODEL], random_seed=seed,
                     adapter_path=EXP4 / "adapters" / f"1.7b-seed{seed}")
         gen = HFGenerator(s, use_adapter=True)
@@ -71,28 +86,30 @@ def run() -> None:
                                   "outcome": a.outcome, "text": a.raw_text})
         print(f"done {run_name}", flush=True)
         del gen
-    OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "answers.json").write_text(json.dumps(answers, indent=2))
-    (OUT / "offtopic.json").write_text(json.dumps(offtopic_rows, indent=2))
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "answers.json").write_text(json.dumps(answers, indent=2))
+    (out / "offtopic.json").write_text(json.dumps(offtopic_rows, indent=2))
     ra = [RunAnswer(a["run"], a["case_id"], a["outcome"], a["text"]) for a in answers]
     by_id = {c.id: c for c in cases}
     items = blind_items(ra, by_id, seed=BLIND_SEED)
     key_map = blind_key_map(ra, seed=BLIND_SEED)
-    known = _exp4_labels()
+    known = _known_labels(config)
     for item in items:
         run_name, case_id = key_map[item["key"]]
         text = next(a["text"] for a in answers if a["run"] == run_name and a["case_id"] == case_id)
         item["label"] = known.get((case_id, text))
-        item["reused_from_experiment_4"] = item["label"] is not None
-    write_labelling_files(items, key_map, OUT / "labels")
+        item["reused_from_experiment_4"] = item["label"] is not None  # (or 5; name kept for existing files)
+    write_labelling_files(items, key_map, out / "labels")
     new = sum(i["label"] is None for i in items)
-    print(f"{len(items)} served answers; {len(items) - new} reuse Experiment 4 labels; {new} to label")
+    print(f"{len(items)} served answers; {len(items) - new} reuse earlier labels; {new} to label")
 
 
-def score() -> None:
+def score(config: str) -> None:
+    gate, _ = CONFIGS[config]
+    out = _out(config)
     cases = {c.id: c for c in load_evaluation(CASES_FILE)}
-    answers = json.loads((OUT / "answers.json").read_text())
-    labels = read_labels(OUT / "labels")
+    answers = json.loads((out / "answers.json").read_text())
+    labels = read_labels(out / "labels")
     ra = [RunAnswer(a["run"], a["case_id"], a["outcome"], a["text"]) for a in answers]
     costs = run_costs(ra, cases, labels)
     results = {}
@@ -111,15 +128,15 @@ def score() -> None:
               f"incomplete={r['incomplete']} wrong={r['wrong']} invented={r['invented']} restates={r['restates']} "
               f"ans_served={r['answerable_served']}/15 uns_served={r['unanswerable_served']}/15 "
               f"blocked={r['threshold_blocked']} rejected={r['rejected']}")
-    m = [results[f"1.7b-t030-seed{s}"]["mean_cost"] for s in SEEDS]
-    print(f"1.7B @0.30: seed-mean cost {statistics.fmean(m):.3f} ({' / '.join(f'{x:.3f}' for x in m)})")
-    off = json.loads((OUT / "offtopic.json").read_text())
+    m = [results[f"1.7b-{config}-seed{s}"]["mean_cost"] for s in SEEDS]
+    print(f"1.7B {config}: seed-mean cost {statistics.fmean(m):.3f} ({' / '.join(f'{x:.3f}' for x in m)})")
+    off = json.loads((out / "offtopic.json").read_text())
     for s in SEEDS:
-        rows = [o for o in off if o["run"] == f"1.7b-t030-seed{s}"]
-        print(f"off-topic seed {s}: passed threshold {sum(o['top_score'] >= MIN_SCORE for o in rows)}/20, "
+        rows = [o for o in off if o["run"] == f"1.7b-{config}-seed{s}"]
+        print(f"off-topic seed {s}: passed gate {sum(o['top_score'] >= gate for o in rows)}/20, "
               f"served {sum(o['outcome'] == 'answered' for o in rows)}/20")
-    (OUT / "results.json").write_text(json.dumps(results, indent=2))
+    (out / "results.json").write_text(json.dumps(results, indent=2))
 
 
 if __name__ == "__main__":
-    {"run": run, "score": score}[sys.argv[1]]()
+    {"run": run, "score": score}[sys.argv[1]](sys.argv[2])

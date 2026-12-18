@@ -38,7 +38,8 @@ class RetrievedChunk:
 class RetrievalResult:
     query: str
     hits: list[RetrievedChunk]  # top-k, best first, before thresholding
-    min_score: float
+    min_score: float  # answer gate: the top hit must reach this
+    context_min_score: float | None = None  # other hits must reach this to enter the context; None = min_score
 
     @property
     def top_score(self) -> float:
@@ -51,8 +52,13 @@ class RetrievalResult:
 
     @property
     def evidence(self) -> list[RetrievedChunk]:
-        """Chunks passed to the generator: every top-k hit above the threshold."""
-        return [h for h in self.hits if h.score >= self.min_score]
+        """Chunks passed to the generator: the top hit if it clears the gate, plus
+        every other top-k hit that clears the context threshold (by default the
+        same value, so every top-k hit above MIN_SCORE)."""
+        if not self.supported:
+            return []
+        floor = self.min_score if self.context_min_score is None else self.context_min_score
+        return self.hits[:1] + [h for h in self.hits[1:] if h.score >= floor]
 
     @property
     def source_ids(self) -> list[str]:
@@ -138,7 +144,9 @@ class PolicyIndex:
             ],
         )
 
-    def search(self, query: str, top_k: int, min_score: float) -> RetrievalResult:
+    def search(
+        self, query: str, top_k: int, min_score: float, context_min_score: float | None = None
+    ) -> RetrievalResult:
         vector = self.embedder.encode([query])[0].tolist()
         points = self.client.query_points(COLLECTION, query=vector, limit=top_k, with_payload=True).points
         hits = [
@@ -148,4 +156,4 @@ class PolicyIndex:
             )
             for p in points
         ]
-        return RetrievalResult(query=query, hits=hits, min_score=min_score)
+        return RetrievalResult(query=query, hits=hits, min_score=min_score, context_min_score=context_min_score)

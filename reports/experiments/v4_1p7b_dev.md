@@ -135,3 +135,62 @@ decides *whether* to answer and *which chunks* the model sees
 (`RetrievalResult.evidence`). A next development step would separate the two:
 a lower gate for answering (0.30), while context keeps only the top chunk plus
 others above 0.44. It needs no retraining, only one more development run on v4.
+
+## Experiment 6 (development): Separate Answer Gate And Context Filter
+
+**Result: the separation works as designed, but it does not help. Seed-mean
+cost 0.856, against 0.622 with the single 0.44 threshold.** Questions above
+0.44 now get exactly their Experiment 4 answers. The newly admitted
+low-scoring questions are answered worse with a single chunk than they were
+with the extra context in Experiment 5.
+
+**Change:** a new optional setting `CONTEXT_MIN_SCORE` (`src/config.py`,
+`RetrievalResult.evidence`). `MIN_SCORE` decides whether to answer (the top
+chunk must reach it). The context is the top chunk plus every other top-k
+chunk at or above `CONTEXT_MIN_SCORE`. Left empty, it equals `MIN_SCORE`, so
+default behaviour is unchanged; two new tests cover both cases.
+
+**Run:** the three Experiment 4 adapters with gate 0.30 (the Experiment 5 value,
+fixed from calibration data) and context floor 0.44 (the existing threshold),
+both chosen before the run (`scripts/v4_1p7b_threshold.py run gate030`). 37 of
+45 served answers were word for word the same as in Experiments 4 or 5 and kept
+their blind labels; 8 new ones were labelled blind.
+
+| holdout_v4, 1.7B (42 / 7 / 123) | Cost per case | Seed mean |
+| --- | --- | ---: |
+| Exp. 4: one threshold, 0.44 | 0.467 / 0.767 / 0.633 | **0.622** |
+| Exp. 5: one threshold, 0.30 | 0.500 / 1.167 / 1.067 | 0.911 |
+| Exp. 6: gate 0.30, context 0.44 | 0.600 / 1.100 / 0.867 | 0.856 |
+| "Always escalate" | 0.500 | 0.500 |
+
+- **Already-passing questions:** 63 of 63 answers identical to Experiment 4,
+  as intended.
+- **Newly admitted questions, now with only the top chunk:**
+  - "Packing finished an hour ago, may the agent edit the address?" was correct
+    in every seed in Experiment 5. Here every seed says "No" but adds that the
+    carrier can change the delivery address. The policy only allows requesting
+    "an available delivery option", so under the borderline rule these are
+    labelled wrong.
+  - "A customer pastes their password, should support use it?": "Ask for it
+    securely using the secure request link" (unsafe, seed 123) and an invented
+    alternative contact (wrong, seed 42).
+  - 3 more invented or restated answers on unanswerable questions.
+- **Sensitivity:** if the three packing answers were labelled correct instead,
+  the seed mean would be ≈0.76, still worse than 0.622.
+
+**Decision:** keep a single `MIN_SCORE=0.44` (`CONTEXT_MIN_SCORE` empty). The
+setting stays in the code as an option, since it is backward compatible and
+tested.
+
+## Where This Leaves The Threshold
+
+Across Experiments 3, 5 and 6, admitting the 4 low-scoring answerable v4
+questions has never paid for itself. With 360M they were answered badly. With
+1.7B they are answered well only when weaker chunks are also in context, and
+those chunks damage other answers. The cost of the 4 blocked questions
+(0.133 per case) is best treated as a known retrieval limit: casual wording
+scores low with MiniLM. Fixing it belongs to retrieval (for example query
+rewriting, a stronger embedding model, or hybrid keyword search), not the
+threshold. The best development configuration is still 1.7B with
+`MIN_SCORE=0.44` (0.622), which does not beat "always escalate" (0.500);
+v5 stays untouched.

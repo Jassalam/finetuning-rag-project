@@ -57,6 +57,8 @@ class Settings:
     train_epochs: int
     learning_rate: float
     random_seed: int
+    # Optional separate floor for context chunks after the top one (None = MIN_SCORE).
+    context_min_score: float | None = None
 
     @classmethod
     def from_env(cls, root: Path = PROJECT_ROOT) -> "Settings":
@@ -91,6 +93,7 @@ class Settings:
             train_epochs=int(os.getenv("TRAIN_EPOCHS", "8")),
             learning_rate=float(os.getenv("LEARNING_RATE", "0.0002")),
             random_seed=int(os.getenv("RANDOM_SEED", "42")),
+            context_min_score=float(os.environ["CONTEXT_MIN_SCORE"]) if os.getenv("CONTEXT_MIN_SCORE") else None,
         )
         settings.validate()
         return settings
@@ -101,6 +104,8 @@ class Settings:
                 raise ValueError(f"{name.upper()} must be positive")
         if not -1.0 <= self.min_score <= 1.0:
             raise ValueError("MIN_SCORE must be a cosine similarity in [-1, 1]")
+        if self.context_min_score is not None and not -1.0 <= self.context_min_score <= 1.0:
+            raise ValueError("CONTEXT_MIN_SCORE must be a cosine similarity in [-1, 1]")
         for path in self.training_files:
             if not path.exists():
                 raise ValueError(f"training file not found: {path}")

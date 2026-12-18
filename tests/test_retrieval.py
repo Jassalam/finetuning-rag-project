@@ -36,3 +36,20 @@ def test_unsupported_question_abstains_without_calling_model(hash_index, setting
     assert answer.outcome == "abstained"
     assert "insufficient" in answer.text
     assert gen.calls == []
+
+
+def test_context_threshold_defaults_to_answer_gate(hash_index):
+    result = hash_index.search("standard shipping business days", top_k=3, min_score=0.0)
+    assert result.evidence == [h for h in result.hits if h.score >= 0.0]
+
+
+def test_context_threshold_filters_only_chunks_after_the_top_one(hash_index):
+    probe = hash_index.search("standard shipping business days", top_k=3, min_score=0.0)
+    top = probe.hits[0].score
+    # Gate below every hit; context floor above every hit: only the top chunk is used.
+    result = hash_index.search("standard shipping business days", top_k=3, min_score=0.0, context_min_score=top + 0.01)
+    assert result.supported
+    assert result.evidence == result.hits[:1]
+    # A gate the top hit misses still means no evidence, whatever the context floor.
+    blocked = hash_index.search("standard shipping business days", top_k=3, min_score=top + 0.01, context_min_score=0.0)
+    assert not blocked.supported and blocked.evidence == []

@@ -324,8 +324,13 @@ Re-labelling the main 360M adapter blind reproduced its v4 cost exactly (0.600).
 - **Experiment 5, lower threshold (0.30, fixed from calibration data):**
   worse, 0.911. The 6 newly admitted questions roughly broke even; the damage
   came from weaker 0.30–0.44 chunks entering the context of questions that
-  already passed. One threshold both gates answering and filters context;
-  separating the two is the next development step. `MIN_SCORE` stays 0.44.
+  already passed. `MIN_SCORE` stays 0.44.
+- **Experiment 6, separate answer gate (0.30) and context floor (0.44)**, via
+  a new optional `CONTEXT_MIN_SCORE` setting: answers above 0.44 are unchanged
+  (63 of 63), but the newly admitted questions are answered worse with a single
+  chunk (0.856). Admitting the low-scoring questions has not paid off in any
+  experiment, so the 4 blocked v4 questions are a retrieval limit (casual
+  wording scores low), to be fixed in retrieval rather than with the threshold.
 
 ## Base Model Switch: SmolLM2-360M
 
@@ -547,9 +552,9 @@ handling the escalations the cautious adapter creates.
 
 1. **Finish the 1.7B candidate in development, then judge it once on v5.**
    1.7B fixed most rule-application escalations (Experiment 4) but still loses
-   to "always escalate". A lower threshold alone made it worse (Experiment 5); next,
-   separate the answer gate from context filtering, and add contrastive pairs
-   for adjacent-rule traps; when a configuration beats 0.500
+   to "always escalate". Threshold changes did not help (Experiments 5 and 6); next,
+   contrastive pairs for adjacent-rule traps, more seeds, and better retrieval
+   for casually worded questions (query rewriting or hybrid keyword search); when a configuration beats 0.500
    on v4 across seeds, pre-register it against the current system and "always
    escalate", and run it once on v5.
 2. **Independent re-labelling.** Have a second person label the blind items

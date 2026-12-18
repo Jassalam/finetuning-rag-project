@@ -93,7 +93,7 @@ def index_cmd(query: tuple[str, ...]) -> None:
         "Can support change an address after the warehouse packed an order?",
         "Where can I find next week's cafeteria menu?",
     ):
-        r = index.search(q, s.top_k, s.min_score)
+        r = index.search(q, s.top_k, s.min_score, s.context_min_score)
         click.echo(f"\nQ: {q}\n  supported={r.supported} (threshold {s.min_score})")
         for h in r.hits:
             click.echo(f"  {h.score:.3f}  {h.chunk.chunk_id:<22} {h.chunk.text[:70]}…")
@@ -172,7 +172,7 @@ def evaluate(cases: Path | None, report: Path, trace: Path) -> None:
     calibration = _calibrate(s, index)
 
     t0 = time.perf_counter()
-    retrievals = {c.id: index.search(c.question, s.top_k, s.min_score) for c in cases}
+    retrievals = {c.id: index.search(c.question, s.top_k, s.min_score, s.context_min_score) for c in cases}
     retrieval_latency = (time.perf_counter() - t0) / len(cases)
     retrieval_scores = [score_retrieval(c, retrievals[c.id]) for c in cases]
 
@@ -197,6 +197,7 @@ def evaluate(cases: Path | None, report: Path, trace: Path) -> None:
         "Vector store": "Qdrant local mode (in-memory), cosine distance, one point per paragraph chunk",
         "TOP_K": s.top_k,
         "MIN_SCORE": s.min_score,
+        **({"CONTEXT_MIN_SCORE": s.context_min_score} if s.context_min_score is not None else {}),
         "Decoding": f"greedy, max_new_tokens={s.max_new_tokens}, prompt limit {s.max_sequence_length} tokens",
         "Mean retrieval latency (s, shared)": f"{retrieval_latency:.3f}",
         "Answer latency": "generation + citation validation only (retrieval shared and excluded)",
