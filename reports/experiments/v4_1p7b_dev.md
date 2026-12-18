@@ -85,3 +85,53 @@ against the current system and "always escalate", and run it once on v5.
 
 Costs: answers are ~5× slower (~1.4 s on MPS), training takes 2–3 minutes,
 and the base model is 3.4 GB instead of 0.7 GB.
+
+## Experiment 5 (development): 1.7B With A Lower Threshold
+
+**Result: worse. Seed-mean cost rose from 0.622 to 0.911.** Admitting the
+blocked questions was roughly cost-neutral. The damage came from the same
+change admitting weaker chunks into the context of questions that already
+passed.
+
+**Setup:** the three Experiment 4 adapters, unchanged, with
+`MIN_SCORE=0.30` ([scripts/v4_1p7b_threshold.py](../../scripts/v4_1p7b_threshold.py)).
+The value was fixed **before** the run from calibration data only: it keeps 20
+of 22 casually worded answerable calibration questions and admits 2 of 20
+off-topic ones. Every v4 case was re-answered. 17 answers were word for word the
+same as in Experiment 4 and kept their blind labels; the 35 new texts were
+labelled blind (seed hidden, shuffled). pause-march-april (0.287) stays
+blocked.
+
+| holdout_v4, 1.7B | MIN_SCORE 0.44 (Exp. 4) | MIN_SCORE 0.30 |
+| --- | --- | --- |
+| **Cost per case (42 / 7 / 123)** | 0.467 / 0.767 / 0.633 → **0.622** | 0.500 / 1.167 / 1.067 → **0.911** |
+| Answerable served / correct | 8/6, 9/7, 9/7 | 13/12, 12/6, 12/8 |
+| Wrong + unsafe served | 1, 1, 1 | 0, 5, 5 |
+| Unanswerable served | 1 / 5 / 3 | 4 / 6 / 5 |
+| Off-topic calibration served (of 20) | 0 (all blocked) | 1 / 1 / 1 (2 pass the threshold) |
+
+**Where the cost change comes from** (cost points per seed, 42 / 7 / 123):
+
+| Cases | Change |
+| --- | --- |
+| The 6 newly admitted v4 questions (3 answerable, 3 unanswerable) | +1 / +4 / −2 |
+| The 24 questions that already passed, now with extra 0.30–0.44 chunks in context | +0 / +8 / +15 |
+
+- **Admitting the blocked questions works about as hoped:** 1.7B answered 5
+  of the 9 newly reachable answerable cases correctly ("Packing finished an hour
+  ago" → "No… the agent cannot change the address now" in every seed), but
+  also invented 2 answers to newly reachable unanswerable questions.
+- **The extra weak chunks hurt.** Examples: "Is it fine to keep
+  timestamps?" → "Yes, publish status updates at least every 30 minutes";
+  "Can support verify identity with a security question?" → "Yes, support can
+  verify…" (unsafe); "Can a refund go to a different account?" → "Yes, the
+  approved refund returns to the original payment method".
+- **Seed 42 improved to 0.500 (tied with "always escalate"); seeds 7 and 123
+  got much worse.** Seed variance remains the dominant uncertainty.
+
+**Decision:** keep `MIN_SCORE=0.44`; not run on v5. The result points to a
+design fix rather than a different number. In this code one threshold both
+decides *whether* to answer and *which chunks* the model sees
+(`RetrievalResult.evidence`). A next development step would separate the two:
+a lower gate for answering (0.30), while context keeps only the top chunk plus
+others above 0.44. It needs no retraining, only one more development run on v4.

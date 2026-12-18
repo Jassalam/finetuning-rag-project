@@ -321,6 +321,11 @@ Re-labelling the main 360M adapter blind reproduced its v4 cost exactly (0.600).
   real rule ("pausing does not push back the renewal date", all seeds).
 - **Not adopted yet:** it beats 360M in every seed but not "always escalate"
   on the seed mean (0.622 vs. 0.500). Answers are ~5× slower (~1.4 s).
+- **Experiment 5, lower threshold (0.30, fixed from calibration data):**
+  worse, 0.911. The 6 newly admitted questions roughly broke even; the damage
+  came from weaker 0.30–0.44 chunks entering the context of questions that
+  already passed. One threshold both gates answering and filters context;
+  separating the two is the next development step. `MIN_SCORE` stays 0.44.
 
 ## Base Model Switch: SmolLM2-360M
 
@@ -542,8 +547,9 @@ handling the escalations the cautious adapter creates.
 
 1. **Finish the 1.7B candidate in development, then judge it once on v5.**
    1.7B fixed most rule-application escalations (Experiment 4) but still loses
-   to "always escalate". Try a lower threshold for the 4 blocked questions and
-   contrastive pairs for adjacent-rule traps; when a configuration beats 0.500
+   to "always escalate". A lower threshold alone made it worse (Experiment 5); next,
+   separate the answer gate from context filtering, and add contrastive pairs
+   for adjacent-rule traps; when a configuration beats 0.500
    on v4 across seeds, pre-register it against the current system and "always
    escalate", and run it once on v5.
 2. **Independent re-labelling.** Have a second person label the blind items
